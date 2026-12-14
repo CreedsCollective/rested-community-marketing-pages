@@ -142,6 +142,19 @@
     state.auth = null; setStatus('idle');
   };
 
+  // ---- the old per-lesson save codes / restore boxes are replaced by the card at the top ----
+  var OLD_SAVE_CSS =
+    '.post-body .keepbox{display:none!important}' +                                   /* Start Here: Back up everything */
+    '#jbt-copycode,#jbt-codeout,label[for="jbt-codein"],#jbt-save .row:has(#jbt-codein){display:none!important}' + /* Joy */
+    '#cyw-code,#cyw .save{display:none!important}' +                                    /* Commit Your Ways */
+    '#rbs #codeCopy,#rbs .row:has(> #codeCopy),#rbs label:has(#codeIn),#rbs #codeLoad,#rbs p:has(+ .row > #codeCopy){display:none!important}'; /* AI Build Studio */
+  var OLD_SAVE_TEXT = [
+    ['#jbt-save .lede', 'Your answers save to your account with the Save across devices box at the top of this lesson. Save your joy page to keep a copy on your phone or computer.'],
+    ['#cyw p.keep', 'Your card saves to your account with the Save across devices box at the top of this lesson. Save it, email it to yourself, or share it in the community.']
+  ];
+  try { var os = document.createElement('style'); os.id = 'rsync-old'; os.textContent = OLD_SAVE_CSS; (document.head || document.documentElement).appendChild(os); } catch (e) {}
+  var retext = function () { OLD_SAVE_TEXT.forEach(function (r) { var el = document.querySelector(r[0]); if (el && el.textContent !== r[1]) el.textContent = r[1]; }); };
+
   window.__restedSync = { state: state, login: login, logout: logout, push: push, pull: pull, on: function (f) { listeners.push(f); f(state); } };
 
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && pushTimer) push(); });
@@ -248,6 +261,7 @@
   };
 
   var start = function () {
+    retext(); setTimeout(retext, 1500);
     mountCard();
     if (!document.getElementById('rsync')) {
       // Some themes render the lesson after load; watch briefly.
