@@ -11,6 +11,7 @@
 
   var API = 'https://rested-lesson-saves.pages.dev/api/rested-save';
   var PREFIXES = ['rested-', 'prd-victory'];   // lesson keys to sync (Victory Challenge taps use prd-victory-)
+  var EXACT = ['wcw'];                           // Builders' pre-work ("What Cha Workin' With") saves under this one key
   var SKIP = /-(prompted|shared)$/;              // little UI flags the lessons don't back up either
   var AUTH_KEY = 'restedsync:auth';         // {email, id}  (never starts with "rested-")
   var META_KEY = 'restedsync:meta';         // {key: lastChangedMs}
@@ -27,6 +28,7 @@
   var isOurs = function (k) {
     k = String(k);
     if (SKIP.test(k)) return false;
+    if (EXACT.indexOf(k) >= 0) return true;
     for (var i = 0; i < PREFIXES.length; i++) if (k.indexOf(PREFIXES[i]) === 0) return true;
     return false;
   };
