@@ -143,11 +143,13 @@
   };
 
   // ---- the old per-lesson save codes / restore boxes are replaced by the card at the top ----
+  // Doubled ids + body prefix so these win over each lesson's own !important rules.
+  var H = 'html body ';
   var OLD_SAVE_CSS =
-    '.post-body .keepbox{display:none!important}' +                                   /* Start Here: Back up everything */
-    '#jbt-copycode,#jbt-codeout,label[for="jbt-codein"],#jbt-save .row:has(#jbt-codein){display:none!important}' + /* Joy */
-    '#cyw-code,#cyw .save{display:none!important}' +                                    /* Commit Your Ways */
-    '#rbs #codeCopy,#rbs .row:has(> #codeCopy),#rbs label:has(#codeIn),#rbs #codeLoad,#rbs p:has(+ .row > #codeCopy){display:none!important}'; /* AI Build Studio */
+    H + '.post-body .keepbox.keepbox{display:none!important}' +                                         /* Start Here: Back up everything */
+    H + '#jbt-copycode#jbt-copycode,' + H + '#jbt-codeout#jbt-codeout,' + H + '#jbt-save label[for="jbt-codein"],' + H + '#jbt-save .row:has(#jbt-codein){display:none!important}' + /* Joy */
+    H + '#cyw-code#cyw-code,' + H + '#cyw .save.save{display:none!important}' +                       /* Commit Your Ways */
+    H + '#rbs #codeCopy#codeCopy,' + H + '#rbs .row:has(> #codeCopy),' + H + '#rbs label:has(#codeIn),' + H + '#rbs #codeLoad#codeLoad,' + H + '#rbs p:has(+ .row > #codeCopy){display:none!important}'; /* AI Build Studio */
   var OLD_SAVE_TEXT = [
     ['#jbt-save .lede', 'Your answers save to your account with the Save across devices box at the top of this lesson. Save your joy page to keep a copy on your phone or computer.'],
     ['#cyw p.keep', 'Your card saves to your account with the Save across devices box at the top of this lesson. Save it, email it to yourself, or share it in the community.']
