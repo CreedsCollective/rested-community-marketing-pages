@@ -219,7 +219,7 @@
       var busy = state.status === 'connecting';
       card.innerHTML =
         '<div class="rs-top"><span class="rs-tag">Do this first</span><span class="rs-h">Save across devices</span></div>' +
-        '<p class="rs-p">Enter your email and a 4-digit PIN so your work saves to your account. Use the <em>same</em> email and PIN on your phone, computer and the Kajabi app, and your progress follows you.</p>' +
+        '<p class="rs-p">Do this once on each device and every lesson saves to your account. Use the <em>same</em> email and PIN on your phone, computer and the Kajabi app, and your progress follows you.</p>' +
         '<form novalidate>' +
         '<label>Email you use for the rested<input type="email" name="email" autocomplete="email" inputmode="email" required></label>' +
         '<label class="rs-pin">4-digit PIN<input type="password" name="pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" required></label>' +
