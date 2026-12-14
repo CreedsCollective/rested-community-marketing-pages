@@ -9,7 +9,7 @@
   'use strict';
   if (window.__restedSync) return;
 
-  var API = 'https://waitlist.eviephillips.com/api/rested-save';
+  var API = 'https://rested-lesson-saves.pages.dev/api/rested-save';
   var PREFIXES = ['rested-'];               // lesson keys to sync
   var AUTH_KEY = 'restedsync:auth';         // {email, id}  (never starts with "rested-")
   var META_KEY = 'restedsync:meta';         // {key: lastChangedMs}

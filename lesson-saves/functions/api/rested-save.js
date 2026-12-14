@@ -1,4 +1,4 @@
-// Cloudflare Pages Function: /api/rested-save
+// Cloudflare Pages Function: /api/rested-save (project rested-lesson-saves)
 // Cross-device saving for the rested's interactive Kajabi lessons.
 //
 // Storage: Workers KV namespace bound as RESTED_SAVES (Pages > Settings > Bindings).
