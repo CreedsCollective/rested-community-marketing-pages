@@ -10,7 +10,8 @@
   if (window.__restedSync) return;
 
   var API = 'https://rested-lesson-saves.pages.dev/api/rested-save';
-  var PREFIXES = ['rested-'];               // lesson keys to sync
+  var PREFIXES = ['rested-', 'prd-victory'];   // lesson keys to sync (Victory Challenge taps use prd-victory-)
+  var SKIP = /-(prompted|shared)$/;              // little UI flags the lessons don't back up either
   var AUTH_KEY = 'restedsync:auth';         // {email, id}  (never starts with "rested-")
   var META_KEY = 'restedsync:meta';         // {key: lastChangedMs}
   var RELOAD_FLAG = 'restedsync:reloaded';
@@ -25,6 +26,7 @@
 
   var isOurs = function (k) {
     k = String(k);
+    if (SKIP.test(k)) return false;
     for (var i = 0; i < PREFIXES.length; i++) if (k.indexOf(PREFIXES[i]) === 0) return true;
     return false;
   };
