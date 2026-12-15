@@ -10,6 +10,7 @@ that publishes automatically a minute or two after a commit to `main`.
 | https://www.eviephillips.com/book | 1:1 coaching booking page ($597 → $333), GHL calendar embedded. | `home/book/` | `evie-phillips-home` |
 | https://join.eviephillips.com | The Rested **sales page** (cart open). Buttons go to Kajabi checkout. | `sales/` | `rested-community-join` |
 | https://waitlist.eviephillips.com | The Rested **waitlist** (cart closed). Form sends signups to GoHighLevel. | root: `index.html`, `assets/`, `functions/` | `rested-community-waitlist` |
+| https://free.eviephillips.com | Free resources / lead magnets. First one: /joy (Stack Your Joy, the rested). See `free/README.md`. | `free/` | `rested-free` |
 | https://rested-lesson-saves.pages.dev | Not a website: cross-device saving for the Kajabi lessons. See `lesson-saves/README.md`. | `lesson-saves/` | `rested-lesson-saves` |
 
 Lives in **Kajabi**, not here: checkout, the Builders' Circle upsell page, the member library,
