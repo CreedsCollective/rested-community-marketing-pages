@@ -113,7 +113,47 @@ textarea.in{min-height:110px;resize:vertical;line-height:1.35}
 .num{flex:none;width:40px;height:40px;border-radius:50%;background:var(--white);border:var(--bw) solid var(--text);display:flex;align-items:center;justify-content:center;font-family:var(--anton);font-size:17px;color:var(--text)}
 .empty{font-family:var(--hand);font-size:21px;color:var(--berry);margin:12px 0}
 </style>
-<nav class="how" aria-label="Steps">
+<style>
+.gate{background:var(--blush);border:var(--bw) solid var(--text);border-radius:18px;padding:24px 20px;margin:0 10px 0 0;box-shadow:8px 8px 0 var(--berry);position:relative}
+.gate h3{font-family:var(--anton);text-transform:uppercase;font-size:clamp(28px,6vw,38px);line-height:1}
+.gate h3 em{font-family:var(--serif);text-transform:none;color:var(--berry);font-size:1.1em}
+.gate p{color:var(--text);margin:12px 0 0}
+.gate .in{background:var(--white)}
+.consent{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45;color:var(--text);margin:14px 0 0}
+.consent input{flex:none;width:22px;height:22px;margin:1px 0 0;accent-color:var(--berry)}
+.gate .ic{width:52px;top:-24px}
+.sent{display:none}.sent.on{display:block}
+.again{font-family:var(--hand);font-size:21px;color:var(--cobalt);margin:14px 0 0}
+</style>
+<section class="sec" id="unlock" style="padding:44px 0 60px">
+  <div class="wrap">
+    <div class="gate" id="gate">
+      <img class="ic" src="icons/heart.png" alt="">
+      <h3>Get your free <em>joy plan</em></h3>
+      <p>Ten minutes: name three joys, stack one into your day, pray over it, then get an AI prompt that builds your 7-day joy plan. Tell me where to send it, and your plan saves as you go so you can pick up on any phone or&nbsp;computer.</p>
+      <form id="gateForm" novalidate>
+        <div class="row" style="margin-top:18px">
+          <input class="in" type="text" id="fname" autocomplete="given-name" placeholder="first name" aria-label="First name">
+          <input class="in" type="email" id="email" autocomplete="email" inputmode="email" placeholder="email" aria-label="Email">
+          <input class="in" type="tel" id="phone" autocomplete="tel" inputmode="tel" placeholder="mobile number" aria-label="Mobile number">
+        </div>
+        <label class="consent"><input type="checkbox" id="optin"><span>Yes, email me my plan and occasional encouragement and invitations from Evie and the <em>rested</em>. Unsubscribe&nbsp;anytime.</span></label>
+        <label class="consent"><input type="checkbox" id="smsOptin"><span>Text me too. I agree to get recurring texts from Evie and the <em>rested</em> at this number. Consent isn't required to get the plan. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for&nbsp;help.</span></label>
+        <div class="row" style="margin-top:16px"><button class="btn" type="submit" id="gateBtn">Start my joy plan <img src="icons/arrow.png" alt=""></button></div>
+        <p class="toast" id="gtoast" role="status"></p>
+      </form>
+    </div>
+    <div class="gate sent" id="sentCard" role="status">
+      <img class="ic" src="icons/sparkle.png" alt="">
+      <h3>Check your <em>email</em></h3>
+      <p id="sentMsg">You've already started a plan with this email. I just sent you a link to pick up right where you left off, with everything filled&nbsp;in.</p>
+      <p class="again">Don't see it? Check your promotions&nbsp;tab.</p>
+      <button class="link" type="button" id="startOver">Use a different email</button>
+    </div>
+  </div>
+</section>
+
+<nav class="how lock" aria-label="Steps" hidden>
   <ol class="steps">
     <li><a href="#joys"><span>1</span>Three joys</a></li>
     <li><a href="#stack"><span>2</span>Stack it</a></li>
@@ -123,7 +163,7 @@ textarea.in{min-height:110px;resize:vertical;line-height:1.35}
   </ol>
 </nav>
 
-<section class="sec" id="joys">
+<section class="sec lock" id="joys" hidden>
   <div class="wrap">
     <p class="kicker">Step one</p>
     <h2 class="h2">Name <em>three joys</em></h2>
@@ -154,7 +194,7 @@ textarea.in{min-height:110px;resize:vertical;line-height:1.35}
 .why{font-size:15.5px;color:var(--text);background:var(--white);border:var(--bw) dashed var(--text);border-radius:14px;padding:14px 16px;margin:0 10px 26px 0}
 .why b{font-family:var(--anton);font-weight:400;text-transform:uppercase;letter-spacing:.02em;margin-right:6px}
 </style>
-<section class="sec shell" id="stack">
+<section class="sec shell lock" id="stack" hidden>
   <div class="wrap">
     <p class="kicker">Step two</p>
     <h2 class="h2">Stack your <em>joy</em></h2>
@@ -184,44 +224,6 @@ textarea.in{min-height:110px;resize:vertical;line-height:1.35}
 .pray p{font-family:var(--serif);font-style:italic;font-size:clamp(22px,4.6vw,27px);line-height:1.3;color:var(--text);margin:0}
 .pray .r{display:block;margin-top:12px;font-family:var(--hand);font-size:20px;color:var(--cobalt)}
 </style>
-<style>
-.gate{background:var(--blush);border:var(--bw) solid var(--text);border-radius:18px;padding:24px 20px;margin:0 10px 0 0;box-shadow:8px 8px 0 var(--berry);position:relative}
-.gate h3{font-family:var(--anton);text-transform:uppercase;font-size:clamp(28px,6vw,38px);line-height:1}
-.gate h3 em{font-family:var(--serif);text-transform:none;color:var(--berry);font-size:1.1em}
-.gate p{color:var(--text);margin:12px 0 0}
-.gate .in{background:var(--white)}
-.consent{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45;color:var(--text);margin:14px 0 0}
-.consent input{flex:none;width:22px;height:22px;margin:1px 0 0;accent-color:var(--berry)}
-.gate .ic{width:52px;top:-24px}
-.sent{display:none}.sent.on{display:block}
-.again{font-family:var(--hand);font-size:21px;color:var(--cobalt);margin:14px 0 0}
-</style>
-<section class="sec" id="unlock" style="padding-bottom:60px">
-  <div class="wrap">
-    <div class="gate" id="gate">
-      <img class="ic" src="icons/heart.png" alt="">
-      <h3>Unlock your <em>prayer + prompt</em></h3>
-      <p>Your joys and stack are ready. Add your name and email to open steps three and four. Your plan saves to your email, so you can pick up on any phone or&nbsp;computer.</p>
-      <form id="gateForm" novalidate>
-        <div class="row" style="margin-top:18px">
-          <input class="in" type="text" id="fname" autocomplete="given-name" placeholder="first name" aria-label="First name">
-          <input class="in" type="email" id="email" autocomplete="email" inputmode="email" placeholder="email" aria-label="Email">
-        </div>
-        <label class="consent"><input type="checkbox" id="optin">Yes, email me my plan and occasional encouragement and invitations from Evie and the <em>rested</em>. Unsubscribe&nbsp;anytime.</label>
-        <div class="row" style="margin-top:16px"><button class="btn" type="submit" id="gateBtn">Unlock my plan <img src="icons/arrow.png" alt=""></button></div>
-        <p class="toast" id="gtoast" role="status"></p>
-      </form>
-    </div>
-    <div class="gate sent" id="sentCard" role="status">
-      <img class="ic" src="icons/sparkle.png" alt="">
-      <h3>Check your <em>email</em></h3>
-      <p id="sentMsg">You've already started a plan with this email. I just sent you a link to pick up right where you left off, with everything filled&nbsp;in.</p>
-      <p class="again">Don't see it? Check your promotions&nbsp;tab.</p>
-      <button class="link" type="button" id="startOver">Use a different email</button>
-    </div>
-  </div>
-</section>
-
 <section class="sec lock" id="pray" hidden>
   <div class="wrap">
     <p class="kicker">Step three</p>
@@ -465,19 +467,20 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 $('gateForm').addEventListener('submit',async e=>{
   e.preventDefault();const g=$('gtoast');
-  const fn=$('fname').value.trim(),em=$('email').value.trim();
+  const fn=$('fname').value.trim(),em=$('email').value.trim(),ph=$('phone').value.trim(),digits=ph.replace(/\D/g,'');
   if(!fn||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){g.textContent='Add your first name and a real email first.';return}
+  if(digits.length<10||digits.length>15){g.textContent='Add your mobile number, area code included.';return}
   if(!$('optin').checked){g.textContent='Tick the box so I have your OK to email you.';return}
   $('gateBtn').disabled=true;g.textContent='Unlocking…';
   try{
     st.t=st.t||Date.now();
-    const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'start',email:em,fname:fn,consent:true,
+    const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'start',email:em,fname:fn,phone:ph,sms_consent:$('smsOptin').checked,consent:true,
       magnet:'Stack Your Joy',src:SRC,joys:st.picked.join(' | '),stacks:stackLines().join(' | '),plan:planText(),prompt:promptText(),data:payloadData()})});
     const j=await r.json();
     if(!j.ok){g.textContent=j.error||'That didn\'t go through. Try again.';$('gateBtn').disabled=false;return}
     if(j.isNew){leadId=j.id;try{localStorage.setItem(IDKEY,leadId)}catch(_){}
       setLocked(false);$('saved').textContent='Saved to your email · '+stamp(Date.now());
-      $('pray').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});}
+      $('joys').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});}
     else{$('gate').hidden=true;$('sentCard').classList.add('on');
       if(j.throttled)$('sentMsg').textContent='I already sent your pick-up link a few times this hour. Check your inbox and promotions tab for it.';}
   }catch(err){g.textContent='That didn\'t connect. Check your internet and try again.'}

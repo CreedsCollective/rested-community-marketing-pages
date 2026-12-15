@@ -12,7 +12,7 @@
 //   lead:rec:<id>            { data: { key: { v, t } }, updated }
 //   lead:mail:<sha(email)>:<hour>  resend counter (expires)
 //
-// POST {action:"start", email, fname, magnet, src, plan}
+// POST {action:"start", email, fname, phone, sms_consent, magnet, src, plan}
 //      new email      -> { ok, id, isNew:true }   (GHL gets event "signup" with resume_url)
 //      known email    -> { ok, isNew:false }      (GHL gets event "resume" with resume_url; id NOT returned)
 // GET  ?id=<id>                       -> { ok, data, updated }
@@ -111,7 +111,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
     const ek = await sha(salt + '|lead|' + email);
     const magnet = str(d.magnet, 60) || 'Stack Your Joy';
     const base = {
-      first_name: fname, email, consent: true, tag: GHL_TAG, community: 'the rested',
+      first_name: fname, email, phone: str(d.phone, 30), sms_consent: d.sms_consent === true, consent: true, tag: GHL_TAG, community: 'the rested',
       lead_magnet: magnet, source: str(d.src, 40) || 'direct',
       joys: str(d.joys, 600), stacks: str(d.stacks, 1200), plan: str(d.plan, 6000), prompt: str(d.prompt, 6000),
     };
