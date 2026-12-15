@@ -381,7 +381,7 @@ function renderJoySelect(){
 $('anchor').innerHTML=ANCHORS.map(a=>`<option value="${a}">After I ${a}</option>`).join('')+'<option value="__own">Something else…</option>';
 $('anchor').value='pour my coffee';
 const anchorText=()=>$('anchor').value==='__own'?($('ownAnchor').value.trim()||'…'):$('anchor').value;
-function formula(){$('fa').textContent=anchorText();$('fj').textContent=$('willIn').value.trim()||'…'}
+function formula(){$('fa').textContent=anchorText();$('fj').textContent=$('willIn').value.trim()||'…';if(typeof renderAll==='function')renderAll()}
 $('anchor').addEventListener('change',()=>{$('ownAnchorRow').hidden=$('anchor').value!=='__own';formula()});
 $('ownAnchor').addEventListener('input',formula);
 $('joyPick').addEventListener('change',()=>{$('willIn').value=act($('joyPick').value);formula()});
@@ -394,13 +394,15 @@ $('addStack').addEventListener('click',()=>{const a=anchorText(),j=$('willIn').v
 $('stackList').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;st.stack.splice(+b.dataset.i,1);save();renderStack();renderAll()});
 
 const joyList=()=>st.picked.length?st.picked.map(lc).join(', ').replace(/, ([^,]*)$/,' and $1'):'the good gifts You give me';
-const stackLines=()=>st.stack.map(s=>`After I ${s.a}, I will ${s.j}.`);
+const draftStack=()=>{const a=anchorText(),j=$('willIn').value.trim();return a!=='…'&&j?`After I ${a}, I will ${j}.`:''};
+// the prompt uses the saved stacks; if she hasn't tapped "Add to my stack" yet, it uses the one she's building
+const stackLines=()=>{const s=st.stack.map(s=>`After I ${s.a}, I will ${s.j}.`);if(!s.length){const d=draftStack();if(d)s.push(d)}return s};
 function prayerText(){
   return `Father, thank You for ${joyList()}. Your joy is my strength, so I won't let anything steal it. Show me how to make room for joy on purpose this week, not someday. Where I've been surviving the wait, teach me to celebrate it. In Your presence is fullness of joy, so I'm coming to You first. In Jesus' name, amen.`;
 }
 function promptText(){
   const joys=st.picked.length?st.picked.join('; '):'[pick your three joys above]';
-  const stacks=st.stack.length?stackLines().join('\n'):'[add at least one "After I…, I will…" stack above]';
+  const stacks=stackLines().length?stackLines().join('\n'):'[add at least one "After I…, I will…" stack above]';
   const heard=st.heard.trim()?`\n\nWhen I prayed about this, here's what I sensed: ${st.heard.trim()}`:'';
   return `I'm a woman of faith in a waiting season, and I want to protect my joy on purpose this week (Nehemiah 8:10: "the joy of the LORD is your strength").
 
@@ -416,7 +418,7 @@ Act as my planning assistant, not my strategist. Build me a simple 7-day joy pla
 Keep it warm and short enough to fit on my phone's lock screen. Ask me 2 questions first if anything is unclear. I make the final call.`;
 }
 function planText(){
-  return `MY JOY PLAN · the rested\n\nMy three joys:\n${st.picked.length?st.picked.map((j,i)=>`${i+1}. ${j}`).join('\n'):'(not picked yet)'}\n\nMy joy stack:\n${st.stack.length?stackLines().join('\n'):'(no stacks yet)'}\n\nMy prayer:\n${prayerText()}${st.heard.trim()?`\n\nWhat I heard:\n${st.heard.trim()}`:''}`;
+  return `MY JOY PLAN · the rested\n\nMy three joys:\n${st.picked.length?st.picked.map((j,i)=>`${i+1}. ${j}`).join('\n'):'(not picked yet)'}\n\nMy joy stack:\n${stackLines().length?stackLines().join('\n'):'(no stacks yet)'}\n\nMy prayer:\n${prayerText()}${st.heard.trim()?`\n\nWhat I heard:\n${st.heard.trim()}`:''}`;
 }
 function renderAll(){$('prayer').textContent=prayerText();$('promptOut').textContent=promptText();$('planOut').textContent=planText()}
 $('heard').value=st.heard;$('heard').addEventListener('input',()=>{st.heard=$('heard').value;save();renderAll()});
