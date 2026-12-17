@@ -517,13 +517,13 @@ async function drawCard(){
 function drawReceipt(x,W,top,bot){
   // headline on the sky, above the receipt
   const hs=bot-top>1100?1:0.78;x.save();x.textAlign='center';x.shadowColor='rgba(10,40,90,.45)';x.shadowBlur=20;
-  x.fillStyle='#FFFFFF';x.font=Math.round(78*hs)+'px Anton';x.fillText("HERE'S HOW I'M STACKING",W/2,top+70*hs);
-  x.fillStyle='#FFD6E4';x.font='italic '+Math.round(86*hs)+'px "Instrument Serif"';x.fillText('my joy in the new year',W/2,top+160*hs);
-  x.restore();top+=200*hs;
+  x.fillStyle='#FFFFFF';x.font=Math.round(84*hs)+'px Anton';x.fillText("I'M KEEPING THE RECEIPTS",W/2,top+74*hs);
+  x.fillStyle='#FFD6E4';x.font='italic '+Math.round(80*hs)+'px "Instrument Serif"';x.fillText('on my joy this year',W/2,top+142*hs);
+  x.restore();top+=180*hs;
   const pw=Math.min(700,W-220),pad=54,iw=pw-pad*2;
   x.font='500 26px "DM Mono"';
   const joyRows=JOYS(),stk=STACKS().flatMap(s=>wrapLines(x,s.toUpperCase(),iw));
-  const hh=pad+64+50+40+40+56+joyRows.length*58+20+48+stk.length*40+44+60+50+44+110+56+pad+30;
+  const hh=pad+64+50+40+40+56+joyRows.length*58+20+48+stk.length*40+44+60+52+40+70+100+56+pad+30;
   const avail=bot-top,sc=Math.min(1,avail/(hh*1.03)),ph=hh;
   x.save();x.translate(W/2,top+avail/2);x.scale(sc,sc);x.rotate(-0.065);x.translate(-pw/2,-ph/2);
   x.shadowColor='rgba(0,0,0,.30)';x.shadowBlur=44;x.shadowOffsetX=-10;x.shadowOffsetY=22;
@@ -539,8 +539,10 @@ function drawReceipt(x,W,top,bot){
     x.fillStyle='#16293A';x.fillText(s,pad,y);x.textAlign='right';x.fillStyle='#1F5BFF';x.fillText(i===1?'PRICELESS':'FREE',pw-pad,y);x.textAlign='left';y+=58});
   y-=20;dash(y);y+=48;x.fillStyle='#9E1F4F';x.font='500 22px "DM Mono"';x.fillText('MY HABIT STACK',pad,y);y+=40;
   x.fillStyle='#16293A';x.font='500 26px "DM Mono"';y=fill(x,stk,pad,y,40);
-  y+=4;dash(y);y+=60;x.font='500 36px "DM Mono"';x.fillStyle='#16293A';x.fillText('TOTAL',pad,y);x.textAlign='right';x.fillStyle='#9E1F4F';x.fillText('STRENGTH',pw-pad,y);x.textAlign='left';
-  y+=50;x.font='500 22px "DM Mono"';x.fillStyle='#1F5BFF';x.fillText('NEHEMIAH 8:10',pad,y);
+  y+=4;dash(y);y+=60;x.font='500 36px "DM Mono"';x.fillStyle='#16293A';x.fillText('TOTAL =',pad,y);x.textAlign='right';x.fillStyle='#9E1F4F';x.fillText('STRENGTH',pw-pad,y);x.textAlign='left';
+  y+=52;x.fillStyle='#16293A';x.font='italic 34px "Instrument Serif"';x.fillText('“The joy of the LORD is your strength.”',pad,y,iw);
+  y+=40;x.font='500 22px "DM Mono"';x.fillStyle='#1F5BFF';x.fillText('NEHEMIAH 8:10',pad,y);
+  y+=26;
   y+=44;let bx=pad;const seed=[3,1,2,1,4,2,1,3,1,1,2,4,1,2,3,1,2,1,1,3,2,1,4,1,2,1,3,2,1,1,2,3,1,4,1,2,1,1,3];x.fillStyle='#16293A';
   for(let i=0;bx<pw-pad;i++){const w=seed[i%seed.length]*3;if(i%2===0)x.fillRect(bx,y,w,100);bx+=w+3}
   y+=140;x.textAlign='center';x.font='500 20px "DM Mono"';x.fillText('THE RESTED · FREE.EVIEPHILLIPS.COM/JOY',pw/2,y);
