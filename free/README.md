@@ -22,7 +22,7 @@ DNS: GoDaddy CNAME `free` → `rested-free.pages.dev`.
 | `/joy/?src=email&cid={{contact.id}}` | GHL "Here's your Stack Your Joy lesson" email | Same as ManyChat, keyed `lead:cid:<id>`. |
 
 - `mc` / `cid` are removed from the address bar on load, so a copied link never carries them. Never put name, email or phone in a URL.
-- Pop-up: shown on arrival; if she taps Maybe later, it shows once more when she reaches step 4, then never again on that device (`rested-joy-phone-ask`). Submit sends API `phone` → GHL event `phone_added`.
+- Pop-up: not on arrival. First shown once step 2 is done (she adds a habit stack or scrolls to step 3); if she taps Maybe later, it shows once more when she reaches step 5, then never again on that device (`rested-joy-phone-ask`). Submit sends API `phone` → GHL event `phone_added`.
 - Cross-device: a `cid` link always opens her saved work (only she has her email). A `mc` link on a second device gets GHL event `resume` with `resume_url` (max 3/hour), and the page tells her to check her email.
 - A ManyChat link and an email link are two separate saves for the same person unless the email link also carries `mc`.
 

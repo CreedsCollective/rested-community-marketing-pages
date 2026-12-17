@@ -387,7 +387,7 @@ textarea.in{min-height:110px;resize:vertical;line-height:1.35}
 .pcard p{color:var(--text);margin:0 0 14px}
 .pcard .in{background:var(--white);width:100%}
 .pic{position:absolute;width:42px;top:14px;right:62px;transform:rotate(8deg)}
-.ppill{font-size:17px}
+.ppill{font-family:var(--hand)!important;font-size:20px}
 .px{position:absolute;top:6px;right:8px;background:none;border:0;font-size:18px;color:var(--text);min-width:44px;min-height:44px;opacity:.6}
 </style>
 <footer class="foot">
@@ -630,7 +630,6 @@ async function boot(){
   else if(FAST){setLocked(false);await arrive()}
   setLocked(!(leadId||FAST));
   if(leadId)$('saved').textContent='Saved to your email';
-  if(FAST)phoneAsk('arrive');
 }
 
 /* ---- phone pop-up for ManyChat / email arrivals (asked twice at most) ---- */
@@ -639,17 +638,21 @@ let pst={asks:0,done:false};try{Object.assign(pst,JSON.parse(localStorage.getIte
 const psave=()=>{try{localStorage.setItem(PKEY,JSON.stringify(pst))}catch(e){}};
 function phoneAsk(when){
   if(!FAST||pst.done||pst.asks>=2)return;
-  if(when==='arrive'&&pst.asks>=1)return;
+  if(when==='first'&&pst.asks>=1)return;
   pst.asks++;psave();
-  setTimeout(()=>{$('pmodal').hidden=false;document.body.style.overflow='hidden';setTimeout(()=>$('pphone').focus(),50)},when==='arrive'?1200:0);
+  setTimeout(()=>{$('pmodal').hidden=false;document.body.style.overflow='hidden';setTimeout(()=>$('pphone').focus(),50)},when==='first'?900:0);
 }
 function phoneClose(){$('pmodal').hidden=true;document.body.style.overflow=''}
 $('pskip').addEventListener('click',phoneClose);
 $('pclose').addEventListener('click',phoneClose);
 $('pmodal').addEventListener('click',e=>{if(e.target===$('pmodal'))phoneClose()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pmodal').hidden)phoneClose()});
-// second (last) ask right before step 4
-new IntersectionObserver((es,o)=>{if(es.some(x=>x.isIntersecting)&&pst.asks===1&&!pst.done&&!$('prompt').hidden){o.disconnect();phoneAsk('prompt')}},{threshold:.15}).observe($('prompt'));
+// first ask: once step 2 is done (she adds a habit stack, or scrolls on to step 3)
+const firstAsk=()=>{if(pst.asks===0)phoneAsk('first')};
+$('addStack').addEventListener('click',()=>{if(st.stack.length)setTimeout(firstAsk,600)});
+new IntersectionObserver((es,o)=>{if(es.some(x=>x.isIntersecting)&&!$('pray').hidden){o.disconnect();firstAsk()}},{threshold:.3}).observe($('pray'));
+// second (last) ask: when she reaches step 5
+new IntersectionObserver((es,o)=>{if(es.some(x=>x.isIntersecting)&&pst.asks===1&&!pst.done&&!$('keep').hidden){o.disconnect();phoneAsk('last')}},{threshold:.2}).observe($('keep'));
 $('pform').addEventListener('submit',async e=>{
   e.preventDefault();const t=$('ptoastm'),ph=$('pphone').value.trim(),dg=ph.replace(/\D/g,'');
   if(dg.length<10||dg.length>15){t.textContent='Add your mobile number, area code included.';return}
