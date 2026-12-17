@@ -228,6 +228,8 @@ textarea.in{min-height:110px;resize:vertical;line-height:1.35}
     </div>
     <h3 class="cardh">Your Joy Stack <em>card</em></h3>
     <p class="lede" style="margin-top:6px">Your joys and habit stack, printed as a receipt. Pick a size for your Story, your lock screen or your&nbsp;feed.</p>
+    <label class="lbl" for="handle">Your @handle (optional)</label>
+    <div class="row" style="max-width:420px"><input class="in" type="text" id="handle" maxlength="31" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="@yourname"></div>
     <p class="lbl">Pick your size</p>
     <div class="seg" id="fmtOpts" role="radiogroup" aria-label="Size">
       <button type="button" data-fmt="story" aria-pressed="true">Story</button>
@@ -531,7 +533,7 @@ function drawReceipt(x,W,top,bot){
   for(let i=pw;i>0;i-=28){x.lineTo(i-14,ph-14);x.lineTo(i-28,ph)}x.closePath();x.fill();x.shadowColor='transparent';x.shadowOffsetX=0;
   let y=pad+50;x.fillStyle='#9E1F4F';x.font='italic 60px "Instrument Serif"';x.textAlign='center';x.fillText('the rested',pw/2,y);
   y+=50;x.fillStyle='#16293A';x.font='500 26px "DM Mono"';x.fillText('JOY RECEIPT · 2027',pw/2,y);
-  y+=40;x.font='500 22px "DM Mono"';x.fillText('CASHIER: @EVIE_PHILLIPS',pw/2,y);x.textAlign='left';
+  const hd=(st.handle||'').replace(/^@+/,'');y+=40;x.font='500 22px "DM Mono"';x.fillText(hd?'CUSTOMER: @'+hd.toUpperCase():'CUSTOMER: YOU',pw/2,y);x.textAlign='left';
   const dash=yy=>{x.save();x.setLineDash([10,8]);x.strokeStyle='#16293A';x.lineWidth=2;x.beginPath();x.moveTo(pad,yy);x.lineTo(pw-pad,yy);x.stroke();x.restore()};
   y+=34;dash(y);y+=56;
   x.font='500 26px "DM Mono"';
@@ -544,7 +546,7 @@ function drawReceipt(x,W,top,bot){
   y+=26;
   y+=44;let bx=pad;const seed=[3,1,2,1,4,2,1,3,1,1,2,4,1,2,3,1,2,1,1,3,2,1,4,1,2,1,3,2,1,1,2,3,1,4,1,2,1,1,3];x.fillStyle='#16293A';
   for(let i=0;bx<pw-pad;i++){const w=seed[i%seed.length]*3;if(i%2===0)x.fillRect(bx,y,w,100);bx+=w+3}
-  y+=140;x.textAlign='center';x.font='500 20px "DM Mono"';x.fillText('THE RESTED · FREE.EVIEPHILLIPS.COM/JOY',pw/2,y);
+  y+=140;x.textAlign='center';x.font='500 20px "DM Mono"';x.fillText('@EVIE_PHILLIPS · FREE.EVIEPHILLIPS.COM/JOY',pw/2,y);
   x.restore();x.textAlign='left';
 }
 let prevT=null,prevURL=null;
@@ -554,6 +556,8 @@ function syncOpts(){
 }
 $('fmtOpts').addEventListener('click',e=>{const b=e.target.closest('[data-fmt]');if(!b)return;cs.fmt=b.dataset.fmt;csave();syncOpts();renderCard()});
 syncOpts();
+$('handle').value=st.handle?'@'+st.handle:'';
+$('handle').addEventListener('input',()=>{st.handle=$('handle').value.replace(/^@+/,'').replace(/[^A-Za-z0-9._]/g,'').slice(0,30);save();renderCard()});
 async function cardBlob(){const c=await drawCard();return await new Promise(r=>c.toBlob(r,'image/jpeg',.92))}
 const cardName=()=>'my-joy-receipt-'+cs.fmt+'.jpg';
 $('saveCard').addEventListener('click',async()=>{
