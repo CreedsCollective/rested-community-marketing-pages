@@ -233,15 +233,16 @@ textarea.in{min-height:110px;resize:vertical;line-height:1.35}
     <p class="lbl">Pick your size</p>
     <div class="seg" id="fmtOpts" role="radiogroup" aria-label="Size">
       <button type="button" data-fmt="story" aria-pressed="true">Story</button>
-      <button type="button" data-fmt="wallpaper" aria-pressed="false">Wallpaper</button>
       <button type="button" data-fmt="feed" aria-pressed="false">Feed post</button>
+      <button type="button" data-fmt="wallpaper" aria-pressed="false">Wallpaper</button>
     </div>
     <div class="cardwrap"><img id="cardPrev" alt="Your Joy Stack card preview"></div>
     <div class="row" style="margin-top:22px">
-      <button class="btn" type="button" id="saveCard">Save my Joy Stack <img src="icons/arrow.png" alt=""></button>
-      <button class="btn alt" type="button" id="shareCard">Share it</button>
+      <button class="btn" type="button" id="shareCard">Share to Instagram <img src="icons/arrow.png" alt=""></button>
+      <button class="btn alt" type="button" id="saveCard">Save image</button>
     </div>
     <p class="toast" id="ctoast" role="status"></p>
+    <p class="hint" id="igHelp">On your phone, tap Share to Instagram, then pick Instagram in the share menu (Stories or Feed). Your caption is copied too, so you can paste it in.<br><a id="openIG" href="https://www.instagram.com/" target="_blank" rel="noopener">Or open Instagram →</a></p>
   </div>
 </section>
 
@@ -550,7 +551,9 @@ function drawReceipt(x,W,top,bot){
   x.restore();x.textAlign='left';
 }
 let prevT=null,prevURL=null;
-function renderCard(){clearTimeout(prevT);prevT=setTimeout(async()=>{const c=await drawCard();c.toBlob(b=>{if(!b)return;const u=URL.createObjectURL(b);$('cardPrev').src=u;if(prevURL)URL.revokeObjectURL(prevURL);prevURL=u},'image/jpeg',.85)},250)}
+let lastBlob=null;
+// keep the finished image ready, so tapping Share opens the share menu right away (phones block it after a delay)
+function renderCard(){lastBlob=null;clearTimeout(prevT);prevT=setTimeout(async()=>{const c=await drawCard();c.toBlob(b=>{if(!b)return;lastBlob=b;const u=URL.createObjectURL(b);$('cardPrev').src=u;if(prevURL)URL.revokeObjectURL(prevURL);prevURL=u},'image/jpeg',.92)},250)}
 function syncOpts(){
   document.querySelectorAll('#fmtOpts button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fmt===cs.fmt));
 }
@@ -558,26 +561,44 @@ $('fmtOpts').addEventListener('click',e=>{const b=e.target.closest('[data-fmt]')
 syncOpts();
 $('handle').value=st.handle?'@'+st.handle:'';
 $('handle').addEventListener('input',()=>{st.handle=$('handle').value.replace(/^@+/,'').replace(/[^A-Za-z0-9._]/g,'').slice(0,30);save();renderCard()});
-async function cardBlob(){const c=await drawCard();return await new Promise(r=>c.toBlob(r,'image/jpeg',.92))}
+async function cardBlob(){if(lastBlob)return lastBlob;const c=await drawCard();return await new Promise(r=>c.toBlob(r,'image/jpeg',.92))}
 const cardName=()=>'my-joy-receipt-'+cs.fmt+'.jpg';
+const caption=()=>'I\'m keeping the receipts on my joy this year 🧾💛 The joy of the Lord is my strength (Nehemiah 8:10). Get your free Joy Receipt from @evie_phillips: '+PAGE_URL+'?src=share';
+const isPhone=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+// Instagram's app link: Stories camera for Story, the app otherwise; the web on a computer
+const igLink=()=>isPhone?(cs.fmt==='story'?'instagram://story-camera':'instagram://app'):'https://www.instagram.com/';
+function syncIG(){$('openIG').href=igLink();$('openIG').textContent=isPhone?'Or open Instagram →':'Open Instagram in your browser →';
+  $('shareCard').firstChild.textContent=cs.fmt==='wallpaper'?'Save as wallpaper ':'Share to Instagram ';
+  $('igHelp').hidden=cs.fmt==='wallpaper'}
+document.getElementById('fmtOpts').addEventListener('click',()=>setTimeout(syncIG,0));syncIG();
+async function saveFile(t){
+  const blob=await cardBlob();if(!blob){t.textContent='That didn\'t work. Screenshot the preview instead.';return}
+  const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=cardName();document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+  return blob;
+}
 $('saveCard').addEventListener('click',async()=>{
   const t=$('ctoast');if(!st.picked.length){t.textContent='Pick at least one joy first.';return}
-  t.textContent='Making your card…';const blob=await cardBlob();if(!blob){t.textContent='That didn\'t work. Screenshot the preview instead.';return}
+  t.textContent='Making your receipt…';const blob=await cardBlob();if(!blob){t.textContent='That didn\'t work. Screenshot the preview instead.';return}
   const file=new File([blob],cardName(),{type:'image/jpeg'});
-  if(navigator.canShare&&navigator.canShare({files:[file]})&&/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)){
-    try{await navigator.share({files:[file],title:'My Joy Stack'});t.textContent=cs.fmt==='wallpaper'?'Saved! In Photos, tap Share → Use as Wallpaper.':'Saved! Tap Save Image to keep it in Photos.';return}catch(e){if(e&&e.name==='AbortError'){t.textContent='';return}}}
-  const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=cardName();document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
-  t.textContent='Downloaded! On a phone? Press and hold the preview to save it.';
+  if(isPhone&&navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file]});t.textContent=cs.fmt==='wallpaper'?'Saved! In Photos, tap Share → Use as Wallpaper.':'Saved! Tap Save Image to keep it in Photos.';return}catch(e){if(e&&e.name==='AbortError'){t.textContent='';return}}}
+  await saveFile(t);t.textContent='Downloaded! On a phone? Press and hold the preview to save it.';
 });
 $('shareCard').addEventListener('click',async()=>{
   const t=$('ctoast');if(!st.picked.length){t.textContent='Pick at least one joy first.';return}
-  const blob=await cardBlob();const url=PAGE_URL+'?src=share';
-  const text='My 2027 Joy Stack 💛 The joy of the Lord is my strength (Nehemiah 8:10). Make yours free with @evie_phillips:';
-  try{const file=new File([blob],cardName(),{type:'image/jpeg'});
-    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:text+' '+url});return}
-    if(navigator.share){await navigator.share({title:'My Joy Stack',text,url});return}}catch(e){if(e&&e.name==='AbortError')return}
-  copy(text+' '+url,t,'Link copied! Save your card, then paste this with it.');
+  if(cs.fmt==='wallpaper'){$('saveCard').click();return}
+  t.textContent='Making your receipt…';
+  try{await navigator.clipboard.writeText(caption())}catch(e){}
+  const blob=await cardBlob();if(!blob){t.textContent='That didn\'t work. Screenshot the preview instead.';return}
+  const file=new File([blob],cardName(),{type:'image/jpeg'});
+  if(isPhone&&navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file]});t.textContent='Caption copied! Paste it in Instagram and tag @evie_phillips.';return}
+    catch(e){if(e&&e.name==='AbortError'){t.textContent='';return}}}
+  if(isPhone){await saveFile(t);t.textContent='Saved! Opening Instagram… caption is copied, just paste it.';setTimeout(()=>{location.href=igLink()},900);return}
+  await saveFile(t);t.textContent='Downloaded and caption copied! Instagram is opening in a new tab: tap + → Post, upload your receipt and paste the caption.';
+  window.open('https://www.instagram.com/','_blank','noopener');
 });
+
 function renderAll(){$('prayer').textContent=prayerText();$('promptOut').textContent=promptText();$('planOut').textContent=planText();renderCard()}
 $('heard').value=st.heard;$('heard').addEventListener('input',()=>{st.heard=$('heard').value;save();renderAll()});
 async function copy(txt,el,ok){
