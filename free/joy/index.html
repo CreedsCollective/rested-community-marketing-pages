@@ -361,7 +361,7 @@ textarea.in{min-height:110px;resize:vertical;line-height:1.35}
     <img class="pic" src="icons/heart.png" alt="">
     <span class="pill ppill">one quick thing</span>
     <h3 id="ptitle">Don't stack it <em>alone</em></h3>
-    <p>You just made your joy plan. Inside the <em>rested</em>, women on the same path pray, build and celebrate the wait&nbsp;together.</p>
+    <p>You just stacked your joy. Inside the <em>rested</em>, women on the same path pray, build and celebrate the wait&nbsp;together.</p>
     <div class="row" style="margin-top:6px;align-items:center">
       <a class="btn js-join" id="pjoin" href="https://join.eviephillips.com" target="_blank" rel="noopener">Join the rested <img src="icons/arrow.png" alt=""></a>
       <button class="link" type="button" id="pskip">Maybe later</button>
@@ -695,7 +695,9 @@ $('pclose').addEventListener('click',joinClose);
 $('pjoin').addEventListener('click',()=>{pst.asks=2;psave();setTimeout(joinClose,300)});
 $('pmodal').addEventListener('click',e=>{if(e.target===$('pmodal'))joinClose()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pmodal').hidden)joinClose()});
-// right after the win: she copies her 7-day prompt, or saves/shares her receipt
+// right after she builds her stack (or scrolls on to step 3); later wins also count if she skipped it
+$('addStack').addEventListener('click',()=>{if(st.stack.length)joinAsk()});
+new IntersectionObserver((es,o)=>{if(es.some(x=>x.isIntersecting)&&!$('pray').hidden){o.disconnect();joinAsk()}},{threshold:.3}).observe($('pray'));
 ['copyPrompt','saveCard','shareCard'].forEach(id=>$(id).addEventListener('click',joinAsk));
 {const u=new URL($('pjoin').href);u.searchParams.set('utm_source',SRC);u.searchParams.set('utm_medium','joy-popup');u.searchParams.set('utm_campaign','stack-your-joy');$('pjoin').href=u.toString()}
 setLocked(!(leadId||FAST));boot();

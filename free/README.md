@@ -38,5 +38,5 @@ DNS: GoDaddy CNAME `free` → `rested-free.pages.dev`.
 
 ## Change (Dec 17): no phone pop-up
 - The phone-only pop-up is gone. ManyChat/email arrivals are never asked for a phone number.
-- In its place, a "Don't stack it alone" pop-up invites everyone to join the rested (join.eviephillips.com, utm_medium=joy-popup). It appears right after she copies her 7-day prompt or saves/shares her receipt; at most once per visit and twice per device (`rested-joy-join-ask`).
+- In its place, a "Don't stack it alone" pop-up invites everyone to join the rested (join.eviephillips.com, utm_medium=joy-popup). It appears right after she adds her habit stack (or scrolls to step 3); copying the prompt or saving the receipt also triggers it if she skipped; at most once per visit and twice per device (`rested-joy-join-ask`).
 - Mobile number on the full sign-up card is now optional (text consent still needs a number). The API `phone` action / `phone_added` event stays in the code but nothing calls it now.
