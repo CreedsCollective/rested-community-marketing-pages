@@ -358,10 +358,10 @@ textarea.in{min-height:110px;resize:vertical;line-height:1.35}
 <div class="pmodal" id="pmodal" hidden role="dialog" aria-modal="true" aria-labelledby="ptitle">
   <div class="pcard">
     <button class="px" type="button" id="pclose" aria-label="Close">✕</button>
-    <img class="pic" src="icons/heart.png" alt="">
-    <span class="pill ppill">one quick thing</span>
-    <h3 id="ptitle">Don't stack it <em>alone</em></h3>
-    <p>You just stacked your joy. Inside the <em>rested</em>, women on the same path pray, build and celebrate the wait&nbsp;together.</p>
+    <img class="pphoto" id="pphoto" src="photos/together.jpg" alt="" onerror="this.remove()">
+    <span class="pill ppill">stop waiting alone</span>
+    <h3 id="ptitle">We're in this <em>together</em></h3>
+    <p>You just made your joy plan. Inside the <em>rested</em>, women on the same path as you are supporting one another, praying, building and celebrating the wait&nbsp;together.</p>
     <div class="row" style="margin-top:6px;align-items:center">
       <a class="btn js-join" id="pjoin" href="https://join.eviephillips.com" target="_blank" rel="noopener">Join the rested <img src="icons/arrow.png" alt=""></a>
       <button class="link" type="button" id="pskip">Maybe later</button>
@@ -378,6 +378,10 @@ textarea.in{min-height:110px;resize:vertical;line-height:1.35}
 .pcard p{color:var(--text);margin:0 0 14px}
 .pcard .in{background:var(--white);width:100%}
 .pic{position:absolute;width:42px;top:14px;right:62px;transform:rotate(8deg)}
+.pcard:has(.pphoto){padding-top:0}
+.pphoto{display:block;width:calc(100% + 40px);margin:0 -20px 16px;aspect-ratio:4/3;max-height:40svh;object-position:50% 30%;object-fit:cover;border-bottom:var(--bw) solid var(--text);border-radius:17px 17px 0 0}
+.pcard:has(.pphoto) .px{background:var(--white);border:var(--bw) solid var(--text);border-radius:50%;width:40px;height:40px;min-width:40px;min-height:40px;top:12px;right:12px;opacity:1;z-index:1}
+.pcard:has(.pphoto) .ppill{margin-top:-34px;position:relative}
 .ppill{font-family:var(--hand)!important;font-size:20px}
 .px{position:absolute;top:6px;right:8px;background:none;border:0;font-size:18px;color:var(--text);min-width:44px;min-height:44px;opacity:.6}
 </style>
