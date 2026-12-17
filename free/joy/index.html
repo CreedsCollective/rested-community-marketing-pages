@@ -103,7 +103,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
 .steps a{display:flex;align-items:center;gap:8px;min-height:40px;font-family:var(--mono);font-weight:500;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#FFFFFFCC;text-decoration:none}
 .steps a.on{color:var(--white)}
 .steps span{width:26px;height:26px;border-radius:50%;background:var(--white);color:var(--text);border:var(--bw) solid var(--text);display:flex;align-items:center;justify-content:center;font-family:var(--anton);font-size:14px;letter-spacing:0}
-@media(max-width:600px){.steps{justify-content:flex-start;gap:16px}}
+@media(max-width:600px){.how{padding:8px 0 6px}.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;width:100%;padding:0 6px;overflow:visible}.steps a{flex-direction:column;justify-content:flex-start;gap:5px;min-height:56px;font-size:10.5px;letter-spacing:.06em;line-height:1.2;text-align:center}.steps span{width:24px;height:24px;font-size:13px}}
 .sec{padding:60px 0 34px}
 .sec.shell{background:var(--shell);border-top:var(--bw) solid var(--text);border-bottom:var(--bw) solid var(--text);padding-bottom:60px}
 .kicker{display:inline-block;font-family:var(--mono);font-weight:500;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--white);background:var(--cobalt);border:var(--bw) solid var(--text);border-radius:999px;box-shadow:3px 3px 0 var(--text);padding:6px 16px;margin:0 0 16px}
