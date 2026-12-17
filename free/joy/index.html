@@ -360,6 +360,36 @@ textarea.in{min-height:110px;resize:vertical;line-height:1.35}
   </div>
 </section>
 
+<p class="ftoast" id="ftoast" role="status" hidden></p>
+<div class="pmodal" id="pmodal" hidden role="dialog" aria-modal="true" aria-labelledby="ptitle">
+  <form class="pcard" id="pform" novalidate>
+    <button class="px" type="button" id="pclose" aria-label="Close">✕</button>
+    <img class="pic" src="icons/heart.png" alt="">
+    <span class="pill ppill">one quick thing</span>
+    <h3 id="ptitle">Want a text when new <em>joy</em> drops?</h3>
+    <p>Little reminders to keep stacking, plus first dibs on new freebies. Just your number, I've got the&nbsp;rest.</p>
+    <input class="in" type="tel" id="pphone" autocomplete="tel" inputmode="tel" placeholder="mobile number" aria-label="Mobile number">
+    <label class="consent"><input type="checkbox" id="psms"><span id="psmsText"><b>Text me too (optional).</b> I agree to receive recurring marketing and reminder texts from Evie Phillips · the rested at the number above, including by automated means. Consent is not a condition of purchase. Msg frequency varies. Msg &amp; data rates may apply. Reply STOP to cancel, HELP for help. See our <a href="https://www.eviephillips.com/privacy-policy/" target="_blank" rel="noopener">Privacy Policy</a> and <a href="https://www.eviephillips.com/terms-of-service/" target="_blank" rel="noopener">Terms</a>.</span></label>
+    <div class="row" style="margin-top:16px;align-items:center">
+      <button class="btn" type="submit" id="pbtn">Save my number <img src="icons/arrow.png" alt=""></button>
+      <button class="link" type="button" id="pskip">Maybe later</button>
+    </div>
+    <p class="toast" id="ptoastm" role="status"></p>
+  </form>
+</div>
+<style>
+.ftoast{position:sticky;top:0;z-index:30;margin:0;background:var(--cobalt);color:var(--white);font-family:var(--hand);font-size:19px;text-align:center;padding:10px 16px;border-bottom:var(--bw) solid var(--text)}
+.pmodal{position:fixed;inset:0;z-index:50;background:#16293ACC;display:flex;align-items:flex-end;justify-content:center;padding:16px}
+@media(min-width:600px){.pmodal{align-items:center}}
+.pcard{position:relative;width:100%;max-width:440px;max-height:92svh;overflow-y:auto;overflow-x:visible;background:var(--blush);border:var(--bw) solid var(--text);border-radius:18px;box-shadow:8px 8px 0 var(--cobalt);padding:26px 20px 18px}
+.pcard h3{font-family:var(--anton);text-transform:uppercase;font-size:clamp(28px,7vw,36px);line-height:1;margin:14px 0 8px}
+.pcard h3 em{font-family:var(--serif);text-transform:none;color:var(--berry);font-size:1.1em}
+.pcard p{color:var(--text);margin:0 0 14px}
+.pcard .in{background:var(--white);width:100%}
+.pic{position:absolute;width:42px;top:14px;right:62px;transform:rotate(8deg)}
+.ppill{font-size:17px}
+.px{position:absolute;top:6px;right:8px;background:none;border:0;font-size:18px;color:var(--text);min-width:44px;min-height:44px;opacity:.6}
+</style>
 <footer class="foot">
   <p class="logo">the <em>rested</em></p>
   <p>Scripture from the Berean Standard Bible</p>
@@ -382,8 +412,13 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const qs=new URLSearchParams(location.search);
 const SRC=(qs.get('src')||qs.get('utm_source')||'direct').slice(0,40);
 const KEYPARAM=qs.get('k');
+const okId=v=>v&&/^[A-Za-z0-9_-]{3,64}$/.test(v)?v:'';
+const MC=okId(qs.get('mc')),CID=okId(qs.get('cid'));
+// ManyChat / GHL email arrivals already gave name + email: skip the sign-up card
+const FAST=(SRC==='manychat'&&!!MC)||(SRC==='email'&&!!CID);
+if(MC||CID){qs.delete('mc');qs.delete('cid')}
 // never leave the private key in the address bar, so a shared link can't open her plan
-if(KEYPARAM){qs.delete('k');try{history.replaceState(null,'',location.pathname+(qs.toString()?'?'+qs:'')+location.hash)}catch(e){}}
+if(KEYPARAM||MC||CID){qs.delete('k');try{history.replaceState(null,'',location.pathname+(qs.toString()?'?'+qs:'')+location.hash)}catch(e){}}
 
 document.querySelectorAll('.js-join').forEach(a=>{try{const u=new URL(JOIN_URL);u.searchParams.set('utm_source',SRC);u.searchParams.set('utm_medium','lead-magnet');u.searchParams.set('utm_campaign','stack-your-joy');a.href=u.toString()}catch(e){}});
 
@@ -580,15 +615,52 @@ $('gateForm').addEventListener('submit',async e=>{
 });
 $('startOver').addEventListener('click',()=>{$('sentCard').classList.remove('on');$('gate').hidden=false;$('email').value='';$('email').focus()});
 
+async function arrive(){
+  try{const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'arrive',mc:MC,cid:CID,src:SRC,data:payloadData()})});
+    const j=await r.json();if(!j.ok)return;
+    if(j.id){leadId=j.id;try{localStorage.setItem(IDKEY,leadId)}catch(_){}if(!j.isNew)await pull(leadId);$('saved').textContent='Saved to your email · '+stamp(Date.now())}
+    else if(j.emailed){$('ftoast').textContent='Welcome back! I just emailed you a link that brings back your saved answers.';$('ftoast').hidden=false}
+  }catch(e){}
+}
 async function boot(){
   if(KEYPARAM&&/^[0-9a-f]{48}$/.test(KEYPARAM)){
     const ok=await pull(KEYPARAM);
     if(ok){leadId=KEYPARAM;try{localStorage.setItem(IDKEY,leadId)}catch(_){}}
   }else if(leadId){pull(leadId)}
-  setLocked(!leadId);
+  else if(FAST){setLocked(false);await arrive()}
+  setLocked(!(leadId||FAST));
   if(leadId)$('saved').textContent='Saved to your email';
+  if(FAST)phoneAsk('arrive');
 }
-setLocked(!leadId);boot();
+
+/* ---- phone pop-up for ManyChat / email arrivals (asked twice at most) ---- */
+const PKEY='rested-joy-phone-ask';
+let pst={asks:0,done:false};try{Object.assign(pst,JSON.parse(localStorage.getItem(PKEY))||{})}catch(e){}
+const psave=()=>{try{localStorage.setItem(PKEY,JSON.stringify(pst))}catch(e){}};
+function phoneAsk(when){
+  if(!FAST||pst.done||pst.asks>=2)return;
+  if(when==='arrive'&&pst.asks>=1)return;
+  pst.asks++;psave();
+  setTimeout(()=>{$('pmodal').hidden=false;document.body.style.overflow='hidden';setTimeout(()=>$('pphone').focus(),50)},when==='arrive'?1200:0);
+}
+function phoneClose(){$('pmodal').hidden=true;document.body.style.overflow=''}
+$('pskip').addEventListener('click',phoneClose);
+$('pclose').addEventListener('click',phoneClose);
+$('pmodal').addEventListener('click',e=>{if(e.target===$('pmodal'))phoneClose()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pmodal').hidden)phoneClose()});
+// second (last) ask right before step 4
+new IntersectionObserver((es,o)=>{if(es.some(x=>x.isIntersecting)&&pst.asks===1&&!pst.done&&!$('prompt').hidden){o.disconnect();phoneAsk('prompt')}},{threshold:.15}).observe($('prompt'));
+$('pform').addEventListener('submit',async e=>{
+  e.preventDefault();const t=$('ptoastm'),ph=$('pphone').value.trim(),dg=ph.replace(/\D/g,'');
+  if(dg.length<10||dg.length>15){t.textContent='Add your mobile number, area code included.';return}
+  $('pbtn').disabled=true;t.textContent='Saving…';
+  try{const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'phone',id:leadId||'',mc:MC,cid:CID,src:SRC,phone:ph,sms_consent:$('psms').checked,sms_consent_text:$('psms').checked?$('psmsText').textContent.trim():'',page_url:location.origin+location.pathname})});
+    const j=await r.json();if(!j.ok)throw 0;
+    pst.done=true;psave();t.textContent='Got it! Little joy reminders, coming up.';setTimeout(phoneClose,1300);
+  }catch(err){t.textContent='That didn\'t go through. Try again, or tap Maybe later.'}
+  $('pbtn').disabled=false;
+});
+setLocked(!(leadId||FAST));boot();
 
 // step highlight
 const links=[...document.querySelectorAll('.steps a')];
