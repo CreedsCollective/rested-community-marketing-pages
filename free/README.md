@@ -35,3 +35,8 @@ DNS: GoDaddy CNAME `free` → `rested-free.pages.dev`.
 5. "Here's your Stack Your Joy lesson" email, starting "Hi {{contact.first_name}}," with a button to `https://free.eviephillips.com/joy/?src=email&cid={{contact.id}}`.
 6. Texts only to contacts with `sms_consent` = true.
 7. Every event carries `tag` = `rested | lead | stack your joy`, `community` = the rested, `lead_magnet` = Stack Your Joy, `source`, `mc`, `cid`.
+
+## Change (Dec 17): no phone pop-up
+- The phone-only pop-up is gone. ManyChat/email arrivals are never asked for a phone number.
+- In its place, a "Don't stack it alone" pop-up invites everyone to join the rested (join.eviephillips.com, utm_medium=joy-popup). It appears right after she copies her 7-day prompt or saves/shares her receipt; at most once per visit and twice per device (`rested-joy-join-ask`).
+- Mobile number on the full sign-up card is now optional (text consent still needs a number). The API `phone` action / `phone_added` event stays in the code but nothing calls it now.

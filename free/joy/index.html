@@ -77,7 +77,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
         <div class="fields">
           <input class="in" type="text" id="fname" autocomplete="given-name" placeholder="first name" aria-label="First name">
           <input class="in" type="email" id="email" autocomplete="email" inputmode="email" placeholder="email" aria-label="Email">
-          <input class="in" type="tel" id="phone" autocomplete="tel" inputmode="tel" placeholder="mobile number" aria-label="Mobile number">
+          <input class="in" type="tel" id="phone" autocomplete="tel" inputmode="tel" placeholder="mobile number (optional)" aria-label="Mobile number (optional)">
         </div>
                 <label class="consent"><input type="checkbox" id="smsOptin"><span id="smsText"><b>Text me too (optional).</b> I agree to receive recurring marketing and reminder texts from Evie Phillips · the rested at the number above, including by automated means. Consent is not a condition of purchase. Msg frequency varies. Msg &amp; data rates may apply. Reply STOP to cancel, HELP for help. See our <a href="https://www.eviephillips.com/privacy-policy/" target="_blank" rel="noopener">Privacy Policy</a> and <a href="https://www.eviephillips.com/terms-of-service/" target="_blank" rel="noopener">Terms</a>.</span></label>
         <div class="row" style="margin-top:16px"><button class="btn" type="submit" id="gateBtn">Start my joy plan <img src="icons/arrow.png" alt=""></button></div>
@@ -356,20 +356,17 @@ textarea.in{min-height:110px;resize:vertical;line-height:1.35}
 
 <p class="ftoast" id="ftoast" role="status" hidden></p>
 <div class="pmodal" id="pmodal" hidden role="dialog" aria-modal="true" aria-labelledby="ptitle">
-  <form class="pcard" id="pform" novalidate>
+  <div class="pcard">
     <button class="px" type="button" id="pclose" aria-label="Close">✕</button>
     <img class="pic" src="icons/heart.png" alt="">
     <span class="pill ppill">one quick thing</span>
-    <h3 id="ptitle">Want a text when new <em>joy</em> drops?</h3>
-    <p>Little reminders to keep stacking, plus first dibs on new freebies. Just your number, I've got the&nbsp;rest.</p>
-    <input class="in" type="tel" id="pphone" autocomplete="tel" inputmode="tel" placeholder="mobile number" aria-label="Mobile number">
-    <label class="consent"><input type="checkbox" id="psms"><span id="psmsText"><b>Text me too (optional).</b> I agree to receive recurring marketing and reminder texts from Evie Phillips · the rested at the number above, including by automated means. Consent is not a condition of purchase. Msg frequency varies. Msg &amp; data rates may apply. Reply STOP to cancel, HELP for help. See our <a href="https://www.eviephillips.com/privacy-policy/" target="_blank" rel="noopener">Privacy Policy</a> and <a href="https://www.eviephillips.com/terms-of-service/" target="_blank" rel="noopener">Terms</a>.</span></label>
-    <div class="row" style="margin-top:16px;align-items:center">
-      <button class="btn" type="submit" id="pbtn">Save my number <img src="icons/arrow.png" alt=""></button>
+    <h3 id="ptitle">Don't stack it <em>alone</em></h3>
+    <p>You just made your joy plan. Inside the <em>rested</em>, women on the same path pray, build and celebrate the wait&nbsp;together.</p>
+    <div class="row" style="margin-top:6px;align-items:center">
+      <a class="btn js-join" id="pjoin" href="https://join.eviephillips.com" target="_blank" rel="noopener">Join the rested <img src="icons/arrow.png" alt=""></a>
       <button class="link" type="button" id="pskip">Maybe later</button>
     </div>
-    <p class="toast" id="ptoastm" role="status"></p>
-  </form>
+  </div>
 </div>
 <style>
 .ftoast{position:sticky;top:0;z-index:30;margin:0;background:var(--cobalt);color:var(--white);font-family:var(--hand);font-size:19px;text-align:center;padding:10px 16px;border-bottom:var(--bw) solid var(--text)}
@@ -646,7 +643,8 @@ $('gateForm').addEventListener('submit',async e=>{
   e.preventDefault();const g=$('gtoast');
   const fn=$('fname').value.trim(),em=$('email').value.trim(),ph=$('phone').value.trim(),digits=ph.replace(/\D/g,'');
   if(!fn||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){g.textContent='Add your first name and a real email first.';return}
-  if(digits.length<10||digits.length>15){g.textContent='Add your mobile number, area code included.';return}
+  if(ph&&(digits.length<10||digits.length>15)){g.textContent='Check your mobile number, area code included, or leave it blank.';return}
+  if($('smsOptin').checked&&!ph){g.textContent='Add your mobile number to get texts, or untick the text box.';return}
   $('gateBtn').disabled=true;g.textContent='Unlocking…';
   try{
     st.t=st.t||Date.now();
@@ -681,37 +679,25 @@ async function boot(){
   if(leadId)$('saved').textContent='Saved to your email';
 }
 
-/* ---- phone pop-up for ManyChat / email arrivals (asked twice at most) ---- */
-const PKEY='rested-joy-phone-ask';
-let pst={asks:0,done:false};try{Object.assign(pst,JSON.parse(localStorage.getItem(PKEY))||{})}catch(e){}
+/* ---- "Don't stack it alone" join invitation (everyone; asked twice at most per device) ---- */
+const PKEY='rested-joy-join-ask';
+let pst={asks:0};try{Object.assign(pst,JSON.parse(localStorage.getItem(PKEY))||{})}catch(e){}
 const psave=()=>{try{localStorage.setItem(PKEY,JSON.stringify(pst))}catch(e){}};
-function phoneAsk(when){
-  if(!FAST||pst.done||pst.asks>=2)return;
-  if(when==='first'&&pst.asks>=1)return;
-  pst.asks++;psave();
-  setTimeout(()=>{$('pmodal').hidden=false;document.body.style.overflow='hidden';setTimeout(()=>$('pphone').focus(),50)},when==='first'?900:0);
+let askedThisVisit=false;
+function joinAsk(){
+  if(pst.asks>=2||askedThisVisit||!$('pmodal').hidden)return;
+  askedThisVisit=true;pst.asks++;psave();
+  setTimeout(()=>{$('pmodal').hidden=false;document.body.style.overflow='hidden';setTimeout(()=>$('pjoin').focus(),50)},1400);
 }
-function phoneClose(){$('pmodal').hidden=true;document.body.style.overflow=''}
-$('pskip').addEventListener('click',phoneClose);
-$('pclose').addEventListener('click',phoneClose);
-$('pmodal').addEventListener('click',e=>{if(e.target===$('pmodal'))phoneClose()});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pmodal').hidden)phoneClose()});
-// first ask: once step 2 is done (she adds a habit stack, or scrolls on to step 3)
-const firstAsk=()=>{if(pst.asks===0)phoneAsk('first')};
-$('addStack').addEventListener('click',()=>{if(st.stack.length)setTimeout(firstAsk,600)});
-new IntersectionObserver((es,o)=>{if(es.some(x=>x.isIntersecting)&&!$('pray').hidden){o.disconnect();firstAsk()}},{threshold:.3}).observe($('pray'));
-// second (last) ask: when she reaches step 5
-new IntersectionObserver((es,o)=>{if(es.some(x=>x.isIntersecting)&&pst.asks===1&&!pst.done&&!$('keep').hidden){o.disconnect();phoneAsk('last')}},{threshold:.2}).observe($('keep'));
-$('pform').addEventListener('submit',async e=>{
-  e.preventDefault();const t=$('ptoastm'),ph=$('pphone').value.trim(),dg=ph.replace(/\D/g,'');
-  if(dg.length<10||dg.length>15){t.textContent='Add your mobile number, area code included.';return}
-  $('pbtn').disabled=true;t.textContent='Saving…';
-  try{const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'phone',id:leadId||'',mc:MC,cid:CID,src:SRC,phone:ph,sms_consent:$('psms').checked,sms_consent_text:$('psms').checked?$('psmsText').textContent.trim():'',page_url:location.origin+location.pathname})});
-    const j=await r.json();if(!j.ok)throw 0;
-    pst.done=true;psave();t.textContent='Got it! Little joy reminders, coming up.';setTimeout(phoneClose,1300);
-  }catch(err){t.textContent='That didn\'t go through. Try again, or tap Maybe later.'}
-  $('pbtn').disabled=false;
-});
+function joinClose(){$('pmodal').hidden=true;document.body.style.overflow=''}
+$('pskip').addEventListener('click',joinClose);
+$('pclose').addEventListener('click',joinClose);
+$('pjoin').addEventListener('click',()=>{pst.asks=2;psave();setTimeout(joinClose,300)});
+$('pmodal').addEventListener('click',e=>{if(e.target===$('pmodal'))joinClose()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pmodal').hidden)joinClose()});
+// right after the win: she copies her 7-day prompt, or saves/shares her receipt
+['copyPrompt','saveCard','shareCard'].forEach(id=>$(id).addEventListener('click',joinAsk));
+{const u=new URL($('pjoin').href);u.searchParams.set('utm_source',SRC);u.searchParams.set('utm_medium','joy-popup');u.searchParams.set('utm_campaign','stack-your-joy');$('pjoin').href=u.toString()}
 setLocked(!(leadId||FAST));boot();
 
 // step highlight
