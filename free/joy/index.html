@@ -291,6 +291,9 @@ textarea.in{min-height:110px;resize:vertical;line-height:1.35}
 .p7a{font-family:var(--serif);font-size:20px;line-height:1.25;color:var(--text);margin:4px 0 2px}
 .p7v{font-family:var(--hand);font-size:18px;line-height:1.25;color:var(--cobalt);margin:4px 0 0}
 .p7grace{margin-top:14px;background:var(--blush);border:var(--bw) dashed var(--text);border-radius:14px;padding:12px 14px;color:var(--text);font-size:15.5px}
+.p7new{margin-top:10px}
+.p7new .confirm{display:none;gap:10px;align-items:center;flex-wrap:wrap;font-family:var(--hand);font-size:20px;color:var(--berry)}
+.p7new .confirm.on{display:flex}
 .p7grace b{display:block;font-family:var(--mono);font-weight:500;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--berry);margin-bottom:4px}
 .phand{display:inline-block;font-family:var(--hand)!important;font-size:24px;line-height:1;color:var(--cobalt);transform:rotate(-3deg)}
 .ask{background:var(--navy);color:var(--shell);border:var(--bw) solid var(--text);border-radius:18px;padding:22px 20px;margin:0 10px 26px 0;box-shadow:8px 8px 0 var(--cobalt)}
@@ -314,6 +317,10 @@ textarea.in{min-height:110px;resize:vertical;line-height:1.35}
       </div>
       <ol class="p7days" id="p7days"></ol>
       <div class="p7grace"><b>If I miss a day</b>Grace, not guilt. Skip the catch-up. Just do tomorrow's stack, and start&nbsp;again.</div>
+      <div class="p7new">
+        <button class="link" type="button" id="newWeek">Start a new week</button>
+        <div class="confirm" id="nwConfirm">Start a new week? This clears your checkmarks.<button class="btn" type="button" id="nwYes">Yes, start fresh</button><button class="btn alt" type="button" id="nwNo">Keep this week</button></div>
+      </div>
     </div>
     <div class="row" style="margin:22px 0 34px">
       <button class="btn" type="button" id="dlPlan">Download my printable plan <img src="icons/arrow.png" alt=""></button>
@@ -641,21 +648,29 @@ $('shareCard').addEventListener('click',async()=>{
 
 /* ---- 7-day joy plan + tracker (built on the page) and printable PDF ---- */
 const VERSES=[['The joy of the LORD is your strength.','Nehemiah 8:10'],['Weeping may endure for a night, but joy cometh in the morning.','Psalm 30:5'],['In thy presence is fulness of joy.','Psalm 16:11'],['This is the day which the LORD hath made; we will rejoice and be glad in it.','Psalm 118:24'],['That my joy might remain in you, and that your joy might be full.','John 15:11'],['Now the God of hope fill you with all joy and peace in believing.','Romans 15:13'],['Rejoice in the Lord alway: and again I say, Rejoice.','Philippians 4:4']];
+const VERSES2=[['Therefore with joy shall ye draw water out of the wells of salvation.','Isaiah 12:3'],['The LORD hath done great things for us; whereof we are glad.','Psalm 126:3'],['Yet I will rejoice in the LORD, I will joy in the God of my salvation.','Habakkuk 3:18'],['Rejoice evermore.','1 Thessalonians 5:16'],['For ye shall go out with joy, and be led forth with peace.','Isaiah 55:12'],['They that sow in tears shall reap in joy.','Psalm 126:5'],['He will rejoice over thee with joy.','Zephaniah 3:17']];
+const EXTRAS2=['Then write down one prayer God already answered.','Then send a voice memo to someone who makes you laugh.','Then take a 10-minute walk and notice three beautiful things.','Then dance to one song in your kitchen.','Then write your future self one sentence of hope.','Then light a candle and sit with God for five quiet minutes.','Then plan one small treat for this weekend.'];
 const EXTRAS=['Then say Nehemiah 8:10 out loud, once.','Then text one friend something you love about her.','Then write one line: "Today, joy looked like…"','Then put on one worship song, just for you.','Then thank God for one thing that is already good.','Then do one tiny thing you\'d usually save for "someday."','Then rest: 20 minutes with no phone.'];
 function planStart(){if(!st.planStart){const d=new Date();st.planStart=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();save()}const [y,m,dd]=st.planStart.split('-').map(Number);return new Date(y,m-1,dd)}
 function planDays(){
   const s0=planStart(),sk=stackLines().length?stackLines():['Do one of your joys on purpose.'],jy=st.picked.length?st.picked:['something that gives you joy'];
-  return VERSES.map((v,i)=>{const d=new Date(s0);d.setDate(d.getDate()+i);
-    const stack=sk[i%sk.length],joy=jy[i%jy.length];
-    const act=i===6?`Celebrate the week: ${lc(joy)}, on purpose, and look back at every box you checked.`:`${stack} ${EXTRAS[i]}`;
+  const wk=st.planWeek||0,VS=wk%2?VERSES2:VERSES,EX=wk%2?EXTRAS2:EXTRAS;
+  return VS.map((v,i)=>{const d=new Date(s0);d.setDate(d.getDate()+i);
+    const stack=sk[(i+wk)%sk.length],joy=jy[(i+wk)%jy.length];
+    const act=i===6?`Celebrate the week: ${lc(joy)}, on purpose, and look back at every box you checked.`:`${stack} ${EX[i]}`;
     return{n:i+1,date:d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}),act,v}});
 }
 function renderPlan(){
   if(!Array.isArray(st.planDone))st.planDone=[0,0,0,0,0,0,0];
   const ds=planDays(),done=st.planDone.filter(Boolean).length;
-  $('p7prog').textContent=done===7?'7 of 7 days · you did it! 🎉':done+' of 7 days done';
+  const wl=(st.planWeek||0)>0?'Week '+((st.planWeek||0)+1)+' · ':'';
+  $('p7prog').textContent=wl+(done===7?'7 of 7 days · you did it! 🎉':done+' of 7 days done');
+  $('newWeek').textContent=done===7?'Start your next week →':'Start a new week';
   $('p7days').innerHTML=ds.map((d,i)=>`<li class="p7day${st.planDone[i]?' done':''}"><button type="button" class="p7chk" data-day="${i}" aria-pressed="${!!st.planDone[i]}" aria-label="Mark day ${d.n} done">${st.planDone[i]?'✓':d.n}</button><div><p class="p7d">Day ${d.n} · ${esc(d.date)}</p><p class="p7a">${esc(d.act)}</p><p class="p7v">“${esc(d.v[0])}” ${esc(d.v[1])}</p></div></li>`).join('');
 }
+$('newWeek').addEventListener('click',()=>$('nwConfirm').classList.add('on'));
+$('nwNo').addEventListener('click',()=>$('nwConfirm').classList.remove('on'));
+$('nwYes').addEventListener('click',()=>{const d=new Date();st.planStart=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();st.planDone=[0,0,0,0,0,0,0];st.planWeek=(st.planWeek||0)+1;save();renderPlan();$('nwConfirm').classList.remove('on');$('pltoast').textContent='Week '+(st.planWeek+1)+' starts today. New verses, same joy.';$('plan7').scrollIntoView({behavior:'smooth',block:'start'})});
 $('p7days').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;if(!Array.isArray(st.planDone))st.planDone=[0,0,0,0,0,0,0];const i=+b.dataset.day;st.planDone[i]=st.planDone[i]?0:1;save();renderPlan()});
 function loadJsPDF(){return window.jspdf?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
 async function planCanvas(){
