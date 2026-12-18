@@ -228,23 +228,6 @@ textarea.in{min-height:110px;resize:vertical;line-height:1.35}
       <ul class="stack" id="stackList"></ul>
       <p class="toast" id="ktoast"></p>
     </div>
-    <h3 class="cardh">Your Joy Stack <em>card</em></h3>
-    <p class="lede" style="margin-top:6px">Your joys and habit stack, printed as a receipt. Pick a size for your Story, your lock screen or your&nbsp;feed.</p>
-    <label class="lbl" for="handle">Your @handle (optional)</label>
-    <div class="row" style="max-width:420px"><input class="in" type="text" id="handle" maxlength="31" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="@yourname"></div>
-    <p class="lbl">Pick your size</p>
-    <div class="seg" id="fmtOpts" role="radiogroup" aria-label="Size">
-      <button type="button" data-fmt="story" aria-pressed="true">Story</button>
-      <button type="button" data-fmt="feed" aria-pressed="false">Feed post</button>
-      <button type="button" data-fmt="wallpaper" aria-pressed="false">Wallpaper</button>
-    </div>
-    <div class="cardwrap"><img id="cardPrev" alt="Your Joy Stack card preview"></div>
-    <div class="row" style="margin-top:22px">
-      <button class="btn" type="button" id="shareCard">Share to Instagram <img src="icons/arrow.png" alt=""></button>
-      <button class="btn alt" type="button" id="saveCard">Save image</button>
-    </div>
-    <p class="toast" id="ctoast" role="status"></p>
-    <p class="hint" id="igHelp">On your phone, tap Share to Instagram, then pick Instagram in the share menu (Stories or Feed). Your caption is copied too, so you can paste it in.<br><a id="openIG" href="https://www.instagram.com/" target="_blank" rel="noopener">Or open Instagram →</a></p>
   </div>
 </section>
 
@@ -349,7 +332,24 @@ textarea.in{min-height:110px;resize:vertical;line-height:1.35}
       <button class="btn" type="button" id="dlPlan">Download my printable plan <img src="icons/arrow.png" alt=""></button>
     </div>
     <p class="toast" id="pltoast" role="status"></p>
-    <p class="lbl" style="margin-top:6px">Bonus: let AI build you an interactive version</p>
+    <h3 class="cardh" style="margin-top:10px">Share your <em>joy!</em></h3>
+    <p class="lede" style="margin-top:6px">Your joys and habit stack, printed as a receipt. Pick a size for your Story, your lock screen or your&nbsp;feed.</p>
+    <label class="lbl" for="handle">Your @handle (optional)</label>
+    <div class="row" style="max-width:420px"><input class="in" type="text" id="handle" maxlength="31" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="@yourname"></div>
+    <p class="lbl">Pick your size</p>
+    <div class="seg" id="fmtOpts" role="radiogroup" aria-label="Size">
+      <button type="button" data-fmt="story" aria-pressed="true">Story</button>
+      <button type="button" data-fmt="feed" aria-pressed="false">Feed post</button>
+      <button type="button" data-fmt="wallpaper" aria-pressed="false">Wallpaper</button>
+    </div>
+    <div class="cardwrap"><img id="cardPrev" alt="Your Joy Stack card preview"></div>
+    <div class="row" style="margin-top:22px">
+      <button class="btn" type="button" id="shareCard">Share to Instagram <img src="icons/arrow.png" alt=""></button>
+      <button class="btn alt" type="button" id="saveCard">Save image</button>
+    </div>
+    <p class="toast" id="ctoast" role="status"></p>
+    <p class="hint" id="igHelp">On your phone, tap Share to Instagram, then pick Instagram in the share menu (Stories or Feed). Your caption is copied too, so you can paste it in.<br><a id="openIG" href="https://www.instagram.com/" target="_blank" rel="noopener">Or open Instagram →</a></p>
+    <p class="lbl" style="margin-top:44px">Bonus: let AI build you an interactive version</p>
     <p class="lede" style="font-size:16px">Copy this into Claude or ChatGPT and it builds you a tap-through joy tracker of your own. AI is the tool, not the strategist. You and the Holy Spirit make the&nbsp;call.</p>
     <div class="ask"><b>Your prompt, filled in</b><pre id="promptOut"></pre>
       <button class="btn" type="button" id="copyPrompt">Copy my prompt</button>
