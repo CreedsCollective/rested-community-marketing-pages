@@ -282,6 +282,19 @@ textarea.in{min-height:110px;resize:vertical;line-height:1.35}
 .p7head h3{font-family:var(--anton);text-transform:uppercase;font-size:clamp(34px,8vw,46px);line-height:1;margin:2px 0 6px}
 .p7head h3 em{font-family:var(--serif);text-transform:none;color:var(--berry);font-size:1.1em}
 .p7prog{font-family:var(--mono);font-weight:500;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--berry);margin:0 0 14px}
+.p7tip{font-family:var(--hand);font-size:21px;color:var(--cobalt);margin:0 0 8px}
+.p7week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:0 0 18px}
+.p7box{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--white);border:var(--bw) solid var(--text);border-radius:12px;padding:8px 2px 10px;box-shadow:2px 2px 0 var(--text);min-height:76px;color:var(--text)}
+.p7box small{font-family:var(--mono);font-weight:500;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--berry)}
+.p7box b{font-family:var(--anton);font-weight:400;font-size:20px;line-height:1}
+.p7box i{width:24px;height:24px;border:var(--bw) solid var(--text);border-radius:6px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:16px;background:var(--white)}
+.p7box[aria-pressed=true]{background:var(--blush);box-shadow:2px 2px 0 var(--cobalt)}
+.p7box[aria-pressed=true] i{background:var(--cobalt);border-color:var(--cobalt);color:var(--white)}
+.p7num{width:40px;height:40px;border-radius:50%;border:var(--bw) solid var(--text);background:var(--white);display:flex;align-items:center;justify-content:center;font-family:var(--anton);font-size:17px;color:var(--text)}
+.p7done{margin-top:10px;display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:8px 16px 8px 10px;border:var(--bw) solid var(--text);border-radius:999px;background:var(--white);font-family:var(--mono);font-weight:500;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--text);box-shadow:2px 2px 0 var(--text)}
+.p7done i{width:22px;height:22px;border:var(--bw) solid var(--text);border-radius:6px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:14px}
+.p7done[aria-pressed=true]{background:var(--cobalt);color:var(--white);box-shadow:2px 2px 0 var(--berry)}
+.p7done[aria-pressed=true] i{background:var(--white);color:var(--cobalt);border-color:var(--white)}
 .p7days{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .p7day{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;background:var(--shell);border:var(--bw) solid var(--text);border-radius:14px;padding:12px 14px}
 .p7day.done{background:var(--blush)}
@@ -315,6 +328,8 @@ textarea.in{min-height:110px;resize:vertical;line-height:1.35}
         <h3>Joy <em>plan</em></h3>
         <p class="p7prog" id="p7prog" aria-live="polite"></p>
       </div>
+      <p class="p7tip">Tap a day when you've done it ✓</p>
+      <div class="p7week" id="p7week" role="group" aria-label="Check off your days"></div>
       <ol class="p7days" id="p7days"></ol>
       <div class="p7grace"><b>If I miss a day</b>Grace, not guilt. Skip the catch-up. Just do tomorrow's stack, and start&nbsp;again.</div>
       <div class="p7new">
@@ -666,12 +681,14 @@ function renderPlan(){
   const wl=(st.planWeek||0)>0?'Week '+((st.planWeek||0)+1)+' · ':'';
   $('p7prog').textContent=wl+(done===7?'7 of 7 days · you did it! 🎉':done+' of 7 days done');
   $('newWeek').textContent=done===7?'Start your next week →':'Start a new week';
-  $('p7days').innerHTML=ds.map((d,i)=>`<li class="p7day${st.planDone[i]?' done':''}"><button type="button" class="p7chk" data-day="${i}" aria-pressed="${!!st.planDone[i]}" aria-label="Mark day ${d.n} done">${st.planDone[i]?'✓':d.n}</button><div><p class="p7d">Day ${d.n} · ${esc(d.date)}</p><p class="p7a">${esc(d.act)}</p><p class="p7v">“${esc(d.v[0])}” ${esc(d.v[1])}</p></div></li>`).join('');
+  $('p7week').innerHTML=ds.map((d,i)=>{const p=d.date.split(', ');const wd=p[0],num=(p[1]||'').split(' ')[1]||d.n;return `<button type="button" class="p7box" data-day="${i}" aria-pressed="${!!st.planDone[i]}" aria-label="Day ${d.n}, ${esc(d.date)}: ${st.planDone[i]?'done':'not done yet'}"><small>${esc(wd)}</small><b>${esc(num)}</b><i>${st.planDone[i]?'✓':''}</i></button>`}).join('');
+  $('p7days').innerHTML=ds.map((d,i)=>`<li class="p7day${st.planDone[i]?' done':''}"><span class="p7num" aria-hidden="true">${d.n}</span><div><p class="p7d">Day ${d.n} · ${esc(d.date)}</p><p class="p7a">${esc(d.act)}</p><p class="p7v">“${esc(d.v[0])}” ${esc(d.v[1])}</p><button type="button" class="p7done" data-day="${i}" aria-pressed="${!!st.planDone[i]}"><i>${st.planDone[i]?'✓':''}</i>${st.planDone[i]?'Done! Day '+d.n:'Mark day '+d.n+' done'}</button></div></li>`).join('');
 }
 $('newWeek').addEventListener('click',()=>$('nwConfirm').classList.add('on'));
 $('nwNo').addEventListener('click',()=>$('nwConfirm').classList.remove('on'));
 $('nwYes').addEventListener('click',()=>{const d=new Date();st.planStart=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();st.planDone=[0,0,0,0,0,0,0];st.planWeek=(st.planWeek||0)+1;save();renderPlan();$('nwConfirm').classList.remove('on');$('pltoast').textContent='Week '+(st.planWeek+1)+' starts today. New verses, same joy.';$('plan7').scrollIntoView({behavior:'smooth',block:'start'})});
-$('p7days').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;if(!Array.isArray(st.planDone))st.planDone=[0,0,0,0,0,0,0];const i=+b.dataset.day;st.planDone[i]=st.planDone[i]?0:1;save();renderPlan()});
+const toggleDay=e=>{const b=e.target.closest('[data-day]');if(!b)return;if(!Array.isArray(st.planDone))st.planDone=[0,0,0,0,0,0,0];const i=+b.dataset.day;st.planDone[i]=st.planDone[i]?0:1;save();renderPlan()};
+$('p7days').addEventListener('click',toggleDay);$('p7week').addEventListener('click',toggleDay);
 function loadJsPDF(){return window.jspdf?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
 async function planCanvas(){
   try{await Promise.all(['96px Anton','italic 60px "Instrument Serif"','40px "Gochi Hand"','500 24px "DM Mono"','30px Fraunces','40px "Instrument Serif"'].map(f=>document.fonts.load(f)))}catch(e){}
