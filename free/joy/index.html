@@ -478,7 +478,7 @@ if(KEYPARAM||MC||CID){qs.delete('k');try{history.replaceState(null,'',location.p
 
 document.querySelectorAll('.js-join').forEach(a=>{try{const u=new URL(JOIN_URL);u.searchParams.set('utm_source',SRC);u.searchParams.set('utm_medium','lead-magnet');u.searchParams.set('utm_campaign','stack-your-joy');a.href=u.toString()}catch(e){}});
 
-const BASE=[['Reading my Bible','read my Bible'],['Calling a certain friend','call a certain friend'],['Talking to my mom or dad','talk to my mom or dad'],['A prayer walk','go on a prayer walk'],['My favorite latte','go get my favorite latte'],['Journaling','journal'],['Watercoloring','watercolor'],['Time with friends','spend time with my friends'],['Time with family','spend time with my family'],['Worship music','put on worship music'],['A Jesus date','go on a Jesus date']];
+const BASE=[['Reading my Bible','read my Bible'],['Talking to my mom or dad','talk to my mom or dad'],['A prayer walk','go on a prayer walk'],['My favorite latte','go get my favorite latte'],['Journaling','journal'],['Time with friends','spend time with my friends'],['Time with family','spend time with my family'],['Worship music','put on worship music'],['A Jesus date','go on a Jesus date']];
 const ACT=Object.fromEntries(BASE);
 const ANCHORS=['wake up','pour my coffee','brush my teeth','get in the car','eat lunch','get home','get into bed'];
 const lc=j=>j.charAt(0).toLowerCase()+j.slice(1);
@@ -493,6 +493,7 @@ const save=()=>{st.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(st))
 const all=()=>BASE.map(b=>b[0]).concat(st.own);
 
 function renderJoys(){
+  st.picked.forEach(j=>{if(!BASE.some(x=>x[0]===j)&&!st.own.includes(j))st.own.push(j)});
   const full=st.picked.length>=3;
   $('chips').innerHTML=all().map((j,i)=>{const on=st.picked.includes(j),mine=i>=BASE.length;
     return `<button type="button" class="chip" data-j="${esc(j)}" aria-pressed="${on}" ${!on&&full?'disabled':''}>${esc(j)}${mine?`<span class="x" data-rm="${esc(j)}" aria-label="Remove">✕</span>`:''}</button>`}).join('');
@@ -671,8 +672,8 @@ $('shareCard').addEventListener('click',async()=>{
 
 
 /* ---- 7-day joy plan + tracker (built on the page) and printable PDF ---- */
-const VERSES=[['The joy of the LORD is your strength.','Nehemiah 8:10'],['Weeping may endure for a night, but joy cometh in the morning.','Psalm 30:5'],['In thy presence is fulness of joy.','Psalm 16:11'],['This is the day which the LORD hath made; we will rejoice and be glad in it.','Psalm 118:24'],['That my joy might remain in you, and that your joy might be full.','John 15:11'],['Now the God of hope fill you with all joy and peace in believing.','Romans 15:13'],['Rejoice in the Lord alway: and again I say, Rejoice.','Philippians 4:4']];
-const VERSES2=[['Therefore with joy shall ye draw water out of the wells of salvation.','Isaiah 12:3'],['The LORD hath done great things for us; whereof we are glad.','Psalm 126:3'],['Yet I will rejoice in the LORD, I will joy in the God of my salvation.','Habakkuk 3:18'],['Rejoice evermore.','1 Thessalonians 5:16'],['For ye shall go out with joy, and be led forth with peace.','Isaiah 55:12'],['They that sow in tears shall reap in joy.','Psalm 126:5'],['He will rejoice over thee with joy.','Zephaniah 3:17']];
+const VERSES=[['The joy of the LORD is your strength.','Nehemiah 8:10'],['Weeping may stay the night, but joy comes in the morning.','Psalm 30:5'],['You will fill me with joy in Your presence.','Psalm 16:11'],['This is the day that the LORD has made; we will rejoice and be glad in it.','Psalm 118:24'],['I have told you these things so that My joy may be in you and your joy may be complete.','John 15:11'],['Now may the God of hope fill you with all joy and peace as you believe in Him.','Romans 15:13'],['Rejoice in the Lord always. I will say it again: Rejoice!','Philippians 4:4']];
+const VERSES2=[['With joy you will draw water from the springs of salvation.','Isaiah 12:3'],['The LORD has done great things for us; we are filled with joy.','Psalm 126:3'],['Yet I will exult in the LORD; I will rejoice in the God of my salvation!','Habakkuk 3:18'],['Rejoice at all times.','1 Thessalonians 5:16'],['You will indeed go out with joy and be led forth in peace.','Isaiah 55:12'],['Those who sow in tears will reap with shouts of joy.','Psalm 126:5'],['He will rejoice over you with gladness.','Zephaniah 3:17']];
 const EXTRAS2=['Then write down one prayer God already answered.','Then send a voice memo to someone who makes you laugh.','Then take a 10-minute walk and notice three beautiful things.','Then dance to one song in your kitchen.','Then write your future self one sentence of hope.','Then light a candle and sit with God for five quiet minutes.','Then plan one small treat for this weekend.'];
 const EXTRAS=['Then say Nehemiah 8:10 out loud, once.','Then text one friend something you love about her.','Then write one line: "Today, joy looked like…"','Then put on one worship song, just for you.','Then thank God for one thing that is already good.','Then do one tiny thing you\'d usually save for "someday."','Then rest: 20 minutes with no phone.'];
 function planStart(){if(!st.planStart){const d=new Date();st.planStart=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();save()}const [y,m,dd]=st.planStart.split('-').map(Number);return new Date(y,m-1,dd)}
@@ -741,7 +742,7 @@ async function planCanvas(){
   x.fillStyle='#9E1F4F';x.font='500 17px "DM Mono"';x.fillText('IF I MISS A DAY',M+22,y+36);x.fillText('THIS WEEK, JOY LOOKED LIKE…',M+bw+46,y+36);
   x.fillStyle='#1A1D24';x.font='24px "Instrument Serif"';fill(x,wrapLines(x,'Grace, not guilt. Skip the catch-up. Just do tomorrow\'s stack, and start again.',bw-44),M+22,y+72,28);
   x.strokeStyle='#C9C2B6';x.lineWidth=1.5;for(let k=0;k<3;k++){x.beginPath();x.moveTo(M+bw+46,y+80+k*28);x.lineTo(W-M-22,y+80+k*28);x.stroke()}
-  x.fillStyle='#5B5B5B';x.font='500 16px "DM Mono"';x.textAlign='center';x.fillText('THE RESTED · @EVIE_PHILLIPS · FREE.EVIEPHILLIPS.COM/JOY · SCRIPTURE KJV',W/2,H-34);x.textAlign='left';
+  x.fillStyle='#5B5B5B';x.font='500 16px "DM Mono"';x.textAlign='center';x.fillText('THE RESTED · @EVIE_PHILLIPS · FREE.EVIEPHILLIPS.COM/JOY · SCRIPTURE BSB',W/2,H-34);x.textAlign='left';
   return c;
 }
 $('dlPlan').addEventListener('click',async()=>{
