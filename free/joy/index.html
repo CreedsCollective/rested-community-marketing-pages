@@ -278,6 +278,21 @@ textarea.in{min-height:110px;resize:vertical;line-height:1.35}
 </section>
 
 <style>
+.plan7{background:var(--white);border:var(--bw) solid var(--text);border-radius:18px;box-shadow:8px 8px 0 var(--cobalt);padding:22px 18px 18px;margin:0 10px 0 0}
+.p7head h3{font-family:var(--anton);text-transform:uppercase;font-size:clamp(34px,8vw,46px);line-height:1;margin:2px 0 6px}
+.p7head h3 em{font-family:var(--serif);text-transform:none;color:var(--berry);font-size:1.1em}
+.p7prog{font-family:var(--mono);font-weight:500;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--berry);margin:0 0 14px}
+.p7days{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.p7day{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;background:var(--shell);border:var(--bw) solid var(--text);border-radius:14px;padding:12px 14px}
+.p7day.done{background:var(--blush)}
+.p7chk{width:44px;height:44px;border-radius:50%;border:var(--bw) solid var(--text);background:var(--white);display:flex;align-items:center;justify-content:center;font-family:var(--anton);font-size:18px;color:var(--text);box-shadow:2px 2px 0 var(--text)}
+.p7day.done .p7chk{background:var(--cobalt);color:var(--white);box-shadow:2px 2px 0 var(--berry)}
+.p7d{font-family:var(--mono);font-weight:500;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--berry);margin:0}
+.p7a{font-family:var(--serif);font-size:20px;line-height:1.25;color:var(--text);margin:4px 0 2px}
+.p7v{font-family:var(--hand);font-size:18px;line-height:1.25;color:var(--cobalt);margin:4px 0 0}
+.p7grace{margin-top:14px;background:var(--blush);border:var(--bw) dashed var(--text);border-radius:14px;padding:12px 14px;color:var(--text);font-size:15.5px}
+.p7grace b{display:block;font-family:var(--mono);font-weight:500;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--berry);margin-bottom:4px}
+.phand{display:inline-block;font-family:var(--hand)!important;font-size:24px;line-height:1;color:var(--cobalt);transform:rotate(-3deg)}
 .ask{background:var(--navy);color:var(--shell);border:var(--bw) solid var(--text);border-radius:18px;padding:22px 20px;margin:0 10px 26px 0;box-shadow:8px 8px 0 var(--cobalt)}
 .ask b{display:block;font-family:var(--mono);font-weight:500;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--marker);margin-bottom:10px}
 .ask pre{white-space:pre-wrap;font:15px/1.55 var(--body);margin:0 0 16px;max-height:320px;overflow:auto;color:var(--shell)}
@@ -290,7 +305,22 @@ textarea.in{min-height:110px;resize:vertical;line-height:1.35}
     <p class="kicker">Step four</p>
     <h2 class="h2">Prompt <em>second</em></h2>
     <img class="squig" src="icons/squiggle.png" alt="">
-    <p class="lede">Now let AI do the planning legwork. Copy this, paste it into ChatGPT or Claude, and get a cute, printable 7-day joy plan and tracker built around your real life. AI is the tool, not the strategist. You and the Holy Spirit make the&nbsp;call.</p>
+    <p class="lede">Your 7-day joy plan is ready, built from your joys and your stack. Tap each day as you do it, and download the printable version for your&nbsp;fridge.</p>
+    <div class="plan7" id="plan7">
+      <div class="p7head">
+        <span class="phand">my 7-day</span>
+        <h3>Joy <em>plan</em></h3>
+        <p class="p7prog" id="p7prog" aria-live="polite"></p>
+      </div>
+      <ol class="p7days" id="p7days"></ol>
+      <div class="p7grace"><b>If I miss a day</b>Grace, not guilt. Skip the catch-up. Just do tomorrow's stack, and start&nbsp;again.</div>
+    </div>
+    <div class="row" style="margin:22px 0 34px">
+      <button class="btn" type="button" id="dlPlan">Download my printable plan <img src="icons/arrow.png" alt=""></button>
+    </div>
+    <p class="toast" id="pltoast" role="status"></p>
+    <p class="lbl" style="margin-top:6px">Want AI to customize it even more?</p>
+    <p class="lede" style="font-size:16px">Copy this into ChatGPT or Claude. AI is the tool, not the strategist. You and the Holy Spirit make the&nbsp;call.</p>
     <div class="ask"><b>Your prompt, filled in</b><pre id="promptOut"></pre>
       <button class="btn" type="button" id="copyPrompt">Copy my prompt</button>
       <div class="tools"><a href="https://chatgpt.com" target="_blank" rel="noopener">Open ChatGPT ↗</a><a href="https://claude.ai" target="_blank" rel="noopener">Open Claude ↗</a></div>
@@ -606,7 +636,69 @@ $('shareCard').addEventListener('click',async()=>{
   window.open('https://www.instagram.com/','_blank','noopener');
 });
 
-function renderAll(){$('prayer').textContent=prayerText();$('promptOut').textContent=promptText();$('planOut').textContent=planText();renderCard()}
+
+/* ---- 7-day joy plan + tracker (built on the page) and printable PDF ---- */
+const VERSES=[['The joy of the LORD is your strength.','Nehemiah 8:10'],['Weeping may endure for a night, but joy cometh in the morning.','Psalm 30:5'],['In thy presence is fulness of joy.','Psalm 16:11'],['This is the day which the LORD hath made; we will rejoice and be glad in it.','Psalm 118:24'],['That my joy might remain in you, and that your joy might be full.','John 15:11'],['Now the God of hope fill you with all joy and peace in believing.','Romans 15:13'],['Rejoice in the Lord alway: and again I say, Rejoice.','Philippians 4:4']];
+const EXTRAS=['Then say Nehemiah 8:10 out loud, once.','Then text one friend something you love about her.','Then write one line: "Today, joy looked like…"','Then put on one worship song, just for you.','Then thank God for one thing that is already good.','Then do one tiny thing you\'d usually save for "someday."','Then rest: 20 minutes with no phone.'];
+function planStart(){if(!st.planStart){const d=new Date();st.planStart=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();save()}const [y,m,dd]=st.planStart.split('-').map(Number);return new Date(y,m-1,dd)}
+function planDays(){
+  const s0=planStart(),sk=stackLines().length?stackLines():['Do one of your joys on purpose.'],jy=st.picked.length?st.picked:['something that gives you joy'];
+  return VERSES.map((v,i)=>{const d=new Date(s0);d.setDate(d.getDate()+i);
+    const stack=sk[i%sk.length],joy=jy[i%jy.length];
+    const act=i===6?`Celebrate the week: ${lc(joy)}, on purpose, and look back at every box you checked.`:`${stack} ${EXTRAS[i]}`;
+    return{n:i+1,date:d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}),act,v}});
+}
+function renderPlan(){
+  if(!Array.isArray(st.planDone))st.planDone=[0,0,0,0,0,0,0];
+  const ds=planDays(),done=st.planDone.filter(Boolean).length;
+  $('p7prog').textContent=done===7?'7 of 7 days · you did it! 🎉':done+' of 7 days done';
+  $('p7days').innerHTML=ds.map((d,i)=>`<li class="p7day${st.planDone[i]?' done':''}"><button type="button" class="p7chk" data-day="${i}" aria-pressed="${!!st.planDone[i]}" aria-label="Mark day ${d.n} done">${st.planDone[i]?'✓':d.n}</button><div><p class="p7d">Day ${d.n} · ${esc(d.date)}</p><p class="p7a">${esc(d.act)}</p><p class="p7v">“${esc(d.v[0])}” ${esc(d.v[1])}</p></div></li>`).join('');
+}
+$('p7days').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;if(!Array.isArray(st.planDone))st.planDone=[0,0,0,0,0,0,0];const i=+b.dataset.day;st.planDone[i]=st.planDone[i]?0:1;save();renderPlan()});
+function loadJsPDF(){return window.jspdf?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
+async function planCanvas(){
+  try{await Promise.all(['96px Anton','italic 60px "Instrument Serif"','40px "Gochi Hand"','500 24px "DM Mono"','30px Fraunces','40px "Instrument Serif"'].map(f=>document.fonts.load(f)))}catch(e){}
+  const W=1275,H=1650,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),M=70,ds=planDays();
+  x.fillStyle='#F8F5EE';x.fillRect(0,0,W,H);
+  x.fillStyle='#FFD6E4';x.fillRect(0,0,W,236);x.fillStyle='#1A1D24';x.fillRect(0,236,W,3);
+  x.fillStyle='#9E1F4F';x.font='italic 40px "Instrument Serif"';x.fillText('the rested',M,64);
+  x.fillStyle='#1F5BFF';x.font='38px "Gochi Hand"';x.save();x.translate(M,112);x.rotate(-0.04);x.fillText('my 7-day',0,0);x.restore();
+  x.fillStyle='#1A1D24';x.font='104px Anton';x.fillText('JOY',M,218);const jw=x.measureText('JOY ').width;x.fillStyle='#9E1F4F';x.font='italic 112px "Instrument Serif"';x.fillText('plan',M+jw,218);
+  x.fillStyle='#1A1D24';x.font='500 20px "DM Mono"';x.textAlign='right';x.fillText('STARTS '+ds[0].date.toUpperCase(),W-M,64);if(st.handle)x.fillText('@'+st.handle.toUpperCase(),W-M,96);x.textAlign='left';
+  // joys + stacks strip
+  let y=292;x.font='500 18px "DM Mono"';x.fillStyle='#9E1F4F';x.fillText('MY THREE JOYS',M,y);x.fillText('MY HABIT STACK',W/2+10,y);
+  x.fillStyle='#1F5BFF';x.font='30px "Gochi Hand"';(st.picked.length?st.picked:['—']).slice(0,3).forEach((j,i)=>x.fillText('♡ '+j,M,y+44+i*40,W/2-M-30));
+  x.fillStyle='#1A1D24';x.font='26px "Instrument Serif"';let sy=y+40;(stackLines().length?stackLines():['After I…, I will…']).slice(0,3).forEach(s=>{sy=fill(x,wrapLines(x,s,W/2-M-10),W/2+10,sy,32)+6});
+  y=Math.max(y+44+3*40,sy)+20;
+  // days
+  const rowH=Math.min(150,Math.floor((H-y-150-110-6*14)/7));ds.forEach((d,i)=>{const ry=y+i*(rowH+14);
+    x.fillStyle=i%2?'#FFFFFF':'#FFF0F5';x.strokeStyle='#1A1D24';x.lineWidth=2.5;x.beginPath();x.roundRect(M,ry,W-2*M,rowH,18);x.fill();x.stroke();
+    x.fillStyle='#FFFFFF';x.beginPath();x.arc(M+52,ry+rowH/2,30,0,7);x.fill();x.stroke();
+    if(st.planDone&&st.planDone[i]){x.fillStyle='#1F5BFF';x.beginPath();x.arc(M+52,ry+rowH/2,30,0,7);x.fill();x.fillStyle='#fff';x.font='36px Anton';x.textAlign='center';x.fillText('✓',M+52,ry+rowH/2+13);x.textAlign='left'}
+    x.fillStyle='#9E1F4F';x.font='500 17px "DM Mono"';x.fillText(('DAY '+d.n+' · '+d.date).toUpperCase(),M+100,ry+32);
+    x.fillStyle='#1A1D24';x.font='26px "Instrument Serif"';let L=wrapLines(x,d.act,W-2*M-130),lh=30;if(L.length>1){x.font='22px "Instrument Serif"';L=wrapLines(x,d.act,W-2*M-130).slice(0,2);lh=25}fill(x,L,M+100,ry+62,lh);
+    x.fillStyle='#1F5BFF';x.font='22px "Gochi Hand"';x.fillText('“'+d.v[0]+'” '+d.v[1],M+100,Math.max(ry+rowH-14,ry+62+L.length*lh+4),W-2*M-130)});
+  y+=7*(rowH+14)+6;
+  // grace + reflection
+  const bw=(W-2*M-24)/2;x.setLineDash([10,8]);x.strokeStyle='#1A1D24';x.lineWidth=2;
+  x.fillStyle='#FFD6E4';x.beginPath();x.roundRect(M,y,bw,150,16);x.fill();x.stroke();x.fillStyle='#FFFFFF';x.beginPath();x.roundRect(M+bw+24,y,bw,150,16);x.fill();x.stroke();x.setLineDash([]);
+  x.fillStyle='#9E1F4F';x.font='500 17px "DM Mono"';x.fillText('IF I MISS A DAY',M+22,y+36);x.fillText('THIS WEEK, JOY LOOKED LIKE…',M+bw+46,y+36);
+  x.fillStyle='#1A1D24';x.font='24px "Instrument Serif"';fill(x,wrapLines(x,'Grace, not guilt. Skip the catch-up. Just do tomorrow\'s stack, and start again.',bw-44),M+22,y+72,28);
+  x.strokeStyle='#C9C2B6';x.lineWidth=1.5;for(let k=0;k<3;k++){x.beginPath();x.moveTo(M+bw+46,y+80+k*28);x.lineTo(W-M-22,y+80+k*28);x.stroke()}
+  x.fillStyle='#5B5B5B';x.font='500 16px "DM Mono"';x.textAlign='center';x.fillText('THE RESTED · @EVIE_PHILLIPS · FREE.EVIEPHILLIPS.COM/JOY · SCRIPTURE KJV',W/2,H-34);x.textAlign='left';
+  return c;
+}
+$('dlPlan').addEventListener('click',async()=>{
+  const t=$('pltoast');t.textContent='Making your printable plan…';
+  try{await loadJsPDF()}catch(e){t.textContent='The download couldn\'t load. Try again in a moment.';return}
+  const c=await planCanvas();const {jsPDF}=window.jspdf;const d=new jsPDF({unit:'in',format:'letter'});
+  d.addImage(c.toDataURL('image/jpeg',.92),'JPEG',0,0,8.5,11);const blob=d.output('blob'),name='my-7-day-joy-plan.pdf';
+  const file=new File([blob],name,{type:'application/pdf'});
+  if(isPhone&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});t.textContent='Saved! Print it or keep it in your Files.';return}catch(e){if(e&&e.name==='AbortError'){t.textContent='';return}}}
+  const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+  t.textContent='Downloaded! Print it and put it on your fridge.';
+});
+function renderAll(){$('prayer').textContent=prayerText();$('promptOut').textContent=promptText();$('planOut').textContent=planText();renderCard();renderPlan()}
 $('heard').value=st.heard;$('heard').addEventListener('input',()=>{st.heard=$('heard').value;save();renderAll()});
 async function copy(txt,el,ok){
   try{await navigator.clipboard.writeText(txt);el.textContent=ok}
