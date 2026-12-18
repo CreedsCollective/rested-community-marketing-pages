@@ -29,7 +29,7 @@
 
 // GoHighLevel inbound webhook (sub-account: The Rested by Evie Phillips).
 // Paste the URL from the workflow's "Inbound Webhook" trigger. Empty = saves still work, no emails.
-const GHL_LEAD_WEBHOOK = '';
+const GHL_LEAD_WEBHOOK = 'https://services.leadconnectorhq.com/hooks/ebn8NIxVfcEZE8iqS3r4/webhook-trigger/58ff6c7a-07f1-4088-9152-034dee1f3b4f';
 const GHL_TAG = 'rested | lead | stack your joy';
 const RESUME_BASE = 'https://free.eviephillips.com/joy/';
 const MAX_BYTES = 256 * 1024;
