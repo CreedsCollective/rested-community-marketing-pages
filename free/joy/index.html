@@ -102,7 +102,15 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
 .steps::-webkit-scrollbar{display:none}
 .sbr{display:none}.steps li{flex:none}
 .steps a{display:flex;align-items:center;gap:8px;min-height:40px;font-family:var(--mono);font-weight:500;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#FFFFFFCC;text-decoration:none}
-.steps a.on{color:var(--white)}
+.steps a.on{color:var(--white);font-weight:700}
+.steps span{transition:transform .2s,background .2s,box-shadow .2s}
+.steps a.on span{background:var(--marker);transform:scale(1.18);box-shadow:2px 2px 0 var(--text)}
+.steps a.done span{background:var(--berry);color:var(--white)}
+.steps a.done span b{display:none}.steps a span i{display:none;font-style:normal}.steps a.done span i{display:inline}
+.steps a.on.done span{background:var(--berry);box-shadow:2px 2px 0 var(--marker)}
+.sprog{height:6px;margin:8px 14px 0;background:#FFFFFF40;border:1.5px solid var(--text);border-radius:99px;overflow:hidden}
+.sprog i{display:block;height:100%;width:0;background:var(--marker);transition:width .4s ease}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .steps span{width:26px;height:26px;border-radius:50%;background:var(--white);color:var(--text);border:var(--bw) solid var(--text);display:flex;align-items:center;justify-content:center;font-family:var(--anton);font-size:14px;letter-spacing:0}
 @media(max-width:600px){.how{padding:8px 0 6px}.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;width:100%;padding:0 6px;overflow:visible}.steps a{flex-direction:column;justify-content:flex-start;gap:5px;min-height:56px;font-size:10.5px;letter-spacing:.06em;line-height:1.2;text-align:center}.steps span{width:24px;height:24px;font-size:13px}
 .steps .sbr{display:inline}}
@@ -168,12 +176,14 @@ textarea.in{min-height:110px;resize:vertical;line-height:1.35}
 
 <nav class="how lock" aria-label="Steps" hidden>
   <ol class="steps">
-    <li><a href="#joys"><span>1</span>Three<br class="sbr"> joys</a></li>
-    <li><a href="#stack"><span>2</span>Stack<br class="sbr"> it</a></li>
-    <li><a href="#pray"><span>3</span>Pray<br class="sbr"> first</a></li>
-    <li><a href="#prompt"><span>4</span>Prompt<br class="sbr"> second</a></li>
-    <li><a href="#keep"><span>5</span>Keep<br class="sbr"> it</a></li>
+    <li><a href="#joys"><span><b>1</b><i>✓</i></span>Three<br class="sbr"> joys</a></li>
+    <li><a href="#stack"><span><b>2</b><i>✓</i></span>Stack<br class="sbr"> it</a></li>
+    <li><a href="#pray"><span><b>3</b><i>✓</i></span>Pray<br class="sbr"> first</a></li>
+    <li><a href="#prompt"><span><b>4</b><i>✓</i></span>Plan &amp;<br class="sbr"> track</a></li>
+    <li><a href="#bonus"><span><b>5</b><i>✓</i></span>Bonus<br class="sbr"> joy</a></li>
   </ol>
+  <div class="sprog" aria-hidden="true"><i id="sprog"></i></div>
+  <p class="vh" id="sprogTxt" aria-live="polite"></p>
 </nav>
 
 <section class="sec lock" id="joys" hidden>
@@ -257,7 +267,7 @@ textarea.in{min-height:110px;resize:vertical;line-height:1.35}
     <div class="card sh-cobalt">
       <label class="lbl" for="heard" style="margin-top:0">What did you hear? (optional)</label>
       <textarea class="in" id="heard" maxlength="400" placeholder="a word, a name, a nudge…"></textarea>
-      <p class="hint">Whatever you write here goes into your prompt in the next&nbsp;step.</p>
+      <p class="hint">Whatever you write here goes into your AI prompt in the bonus&nbsp;step.</p>
     </div>
   </div>
 </section>
@@ -310,7 +320,7 @@ textarea.in{min-height:110px;resize:vertical;line-height:1.35}
 <section class="sec shell lock" id="prompt" hidden>
   <div class="wrap">
     <p class="kicker">Step four</p>
-    <h2 class="h2">Prompt <em>second</em></h2>
+    <h2 class="h2">Plan &amp; <em>track</em></h2>
     <img class="squig" src="icons/squiggle.png" alt="">
     <p class="lede">Your 7-day joy plan is ready, built from your joys and your stack. Tap each day as you do it, and download the printable version for your&nbsp;fridge.</p>
     <div class="plan7" id="plan7">
@@ -332,7 +342,16 @@ textarea.in{min-height:110px;resize:vertical;line-height:1.35}
       <button class="btn" type="button" id="dlPlan">Download my printable plan <img src="icons/arrow.png" alt=""></button>
     </div>
     <p class="toast" id="pltoast" role="status"></p>
-    <h3 class="cardh" style="margin-top:10px">Share your <em>joy!</em></h3>
+  </div>
+</section>
+
+<section class="sec shell lock" id="bonus" hidden>
+  <div class="wrap">
+    <p class="kicker">Step five · bonus</p>
+    <h2 class="h2">Bonus <em>joy</em></h2>
+    <img class="squig" src="icons/squiggle.png" alt="">
+    <p class="lede">Two extras: a Joy Receipt to share, and a prompt that has AI build you an interactive tracker of your&nbsp;own.</p>
+    <h3 class="cardh" style="margin-top:0">Share your <em>joy!</em></h3>
     <p class="lede" style="margin-top:6px">Your joys and habit stack, printed as a receipt. Pick a size for your Story, your lock screen or your&nbsp;feed.</p>
     <label class="lbl" for="handle">Your @handle (optional)</label>
     <div class="row" style="max-width:420px"><input class="in" type="text" id="handle" maxlength="31" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="@yourname"></div>
@@ -349,7 +368,8 @@ textarea.in{min-height:110px;resize:vertical;line-height:1.35}
     </div>
     <p class="toast" id="ctoast" role="status"></p>
     <p class="hint" id="igHelp">On your phone, tap Share to Instagram, then pick Instagram in the share menu (Stories or Feed). Your caption is copied too, so you can paste it in.<br><a id="openIG" href="https://www.instagram.com/" target="_blank" rel="noopener">Or open Instagram →</a></p>
-    <p class="lbl" style="margin-top:44px">Bonus: let AI build you an interactive version</p>
+    <h3 class="cardh" style="margin-top:56px">Let AI build <em>yours</em></h3>
+    <p class="lbl" style="margin-top:10px">Bonus: an interactive version of your plan</p>
     <p class="lede" style="font-size:16px">Copy this into Claude or ChatGPT and it builds you a tap-through joy tracker of your own. AI is the tool, not the strategist. You and the Holy Spirit make the&nbsp;call.</p>
     <div class="ask"><b>Your prompt, filled in</b><pre id="promptOut"></pre>
       <button class="btn" type="button" id="copyPrompt">Copy my prompt</button>
@@ -398,7 +418,7 @@ textarea.in{min-height:110px;resize:vertical;line-height:1.35}
 </style>
 <section class="sec lock" id="keep" hidden>
   <div class="wrap">
-    <p class="kicker">Step five</p>
+    <p class="kicker">Saved for you</p>
     <h2 class="h2">Keep your <em>plan</em></h2>
     <img class="squig" src="icons/squiggle.png" alt="">
     <p class="lede">Your plan saves to your email as you go. Open the link in your inbox on any phone or computer and everything comes back, filled&nbsp;in.</p>
@@ -775,7 +795,7 @@ const stamp=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit
 function setLocked(locked){
   document.querySelectorAll('.lock').forEach(s=>s.hidden=locked);
   $('unlock').hidden=!locked;$('cover').classList.toggle('open',!locked);
-  document.querySelectorAll('.steps a').forEach((a,i)=>{if(i>=2)a.setAttribute('href',locked?'#unlock':['#pray','#prompt','#keep'][i-2])});
+  document.querySelectorAll('.steps a').forEach((a,i)=>{if(i>=2)a.setAttribute('href',locked?'#unlock':['#pray','#prompt','#bonus'][i-2])});
 }
 function applyRemote(data){
   const e=data&&data[KEY];if(!e||typeof e.v!=='string')return;
@@ -861,11 +881,20 @@ new IntersectionObserver((es,o)=>{if(es.some(x=>x.isIntersecting)&&!$('pray').hi
 {const u=new URL($('pjoin').href);u.searchParams.set('utm_source',SRC);u.searchParams.set('utm_medium','joy-popup');u.searchParams.set('utm_campaign','stack-your-joy');$('pjoin').href=u.toString()}
 setLocked(!(leadId||FAST));boot();
 
-// step highlight
+// step highlight + progress
 const links=[...document.querySelectorAll('.steps a')];
+['copyPrompt','saveCard','shareCard'].forEach(id=>$(id).addEventListener('click',()=>{st.bonus=1;save();stepDone()}));
+$('dlPlan').addEventListener('click',()=>{st.gotPlan=1;save();stepDone()});
+function stepDone(){
+  if(!$('pray').hidden&&!st.prayed&&$('pray').getBoundingClientRect().bottom<200){st.prayed=1;save()}
+  const d=[st.picked.length>0,st.stack.length>0,!!(st.prayed||(st.heard||'').trim()),!!(st.gotPlan||(st.planDone||[]).some(Boolean)),!!st.bonus];
+  links.forEach((l,k)=>l.classList.toggle('done',d[k]));
+  const n=d.filter(Boolean).length;$('sprog').style.width=(n/5*100)+'%';$('sprogTxt').textContent=n+' of 5 steps done';
+}
+document.addEventListener('click',()=>setTimeout(stepDone,0));document.addEventListener('input',()=>setTimeout(stepDone,0));
 function spy(){let i=0;links.forEach((l,k)=>{const s=document.querySelector(l.getAttribute('href'));if(s&&s.getBoundingClientRect().top<=170)i=k});
   links.forEach((l,k)=>{l.classList.toggle('on',k===i);if(k===i)l.setAttribute('aria-current','true');else l.removeAttribute('aria-current')})}
-addEventListener('scroll',()=>requestAnimationFrame(spy),{passive:true});spy();
+addEventListener('scroll',()=>requestAnimationFrame(()=>{spy();stepDone()}),{passive:true});spy();stepDone();
 
 renderJoys();renderStack();renderAll();
 }
