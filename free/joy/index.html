@@ -99,11 +99,13 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
 <style>
 .how{position:sticky;top:var(--bar);z-index:19;background:var(--cobalt);border-bottom:var(--bw) solid var(--text);padding:8px 0}
 .steps{list-style:none;margin:0 auto;padding:0 12px;display:flex;justify-content:center;gap:20px;overflow-x:auto;scrollbar-width:none;width:fit-content;max-width:100%}
-.steps::-webkit-scrollbar{display:none}.steps li{flex:none}
+.steps::-webkit-scrollbar{display:none}
+.sbr{display:none}.steps li{flex:none}
 .steps a{display:flex;align-items:center;gap:8px;min-height:40px;font-family:var(--mono);font-weight:500;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#FFFFFFCC;text-decoration:none}
 .steps a.on{color:var(--white)}
 .steps span{width:26px;height:26px;border-radius:50%;background:var(--white);color:var(--text);border:var(--bw) solid var(--text);display:flex;align-items:center;justify-content:center;font-family:var(--anton);font-size:14px;letter-spacing:0}
-@media(max-width:600px){.how{padding:8px 0 6px}.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;width:100%;padding:0 6px;overflow:visible}.steps a{flex-direction:column;justify-content:flex-start;gap:5px;min-height:56px;font-size:10.5px;letter-spacing:.06em;line-height:1.2;text-align:center}.steps span{width:24px;height:24px;font-size:13px}}
+@media(max-width:600px){.how{padding:8px 0 6px}.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;width:100%;padding:0 6px;overflow:visible}.steps a{flex-direction:column;justify-content:flex-start;gap:5px;min-height:56px;font-size:10.5px;letter-spacing:.06em;line-height:1.2;text-align:center}.steps span{width:24px;height:24px;font-size:13px}
+.steps .sbr{display:inline}}
 .sec{padding:60px 0 34px}
 .sec.shell{background:var(--shell);border-top:var(--bw) solid var(--text);border-bottom:var(--bw) solid var(--text);padding-bottom:60px}
 .kicker{display:inline-block;font-family:var(--mono);font-weight:500;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--white);background:var(--cobalt);border:var(--bw) solid var(--text);border-radius:999px;box-shadow:3px 3px 0 var(--text);padding:6px 16px;margin:0 0 16px}
@@ -166,11 +168,11 @@ textarea.in{min-height:110px;resize:vertical;line-height:1.35}
 
 <nav class="how lock" aria-label="Steps" hidden>
   <ol class="steps">
-    <li><a href="#joys"><span>1</span>Three joys</a></li>
-    <li><a href="#stack"><span>2</span>Stack it</a></li>
-    <li><a href="#pray"><span>3</span>Pray first</a></li>
-    <li><a href="#prompt"><span>4</span>Prompt second</a></li>
-    <li><a href="#keep"><span>5</span>Keep it</a></li>
+    <li><a href="#joys"><span>1</span>Three<br class="sbr"> joys</a></li>
+    <li><a href="#stack"><span>2</span>Stack<br class="sbr"> it</a></li>
+    <li><a href="#pray"><span>3</span>Pray<br class="sbr"> first</a></li>
+    <li><a href="#prompt"><span>4</span>Prompt<br class="sbr"> second</a></li>
+    <li><a href="#keep"><span>5</span>Keep<br class="sbr"> it</a></li>
   </ol>
 </nav>
 
