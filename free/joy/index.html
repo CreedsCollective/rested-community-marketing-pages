@@ -319,8 +319,8 @@ textarea.in{min-height:110px;resize:vertical;line-height:1.35}
       <button class="btn" type="button" id="dlPlan">Download my printable plan <img src="icons/arrow.png" alt=""></button>
     </div>
     <p class="toast" id="pltoast" role="status"></p>
-    <p class="lbl" style="margin-top:6px">Want AI to customize it even more?</p>
-    <p class="lede" style="font-size:16px">Copy this into ChatGPT or Claude. AI is the tool, not the strategist. You and the Holy Spirit make the&nbsp;call.</p>
+    <p class="lbl" style="margin-top:6px">Bonus: let AI build you an interactive version</p>
+    <p class="lede" style="font-size:16px">Copy this into Claude or ChatGPT and it builds you a tap-through joy tracker of your own. AI is the tool, not the strategist. You and the Holy Spirit make the&nbsp;call.</p>
     <div class="ask"><b>Your prompt, filled in</b><pre id="promptOut"></pre>
       <button class="btn" type="button" id="copyPrompt">Copy my prompt</button>
       <div class="tools"><a href="https://chatgpt.com" target="_blank" rel="noopener">Open ChatGPT ↗</a><a href="https://claude.ai" target="_blank" rel="noopener">Open Claude ↗</a></div>
@@ -517,16 +517,18 @@ My three joys: ${joys}
 My habit stacks:
 ${stacks}${heard}
 
-Act as my planning assistant, not my strategist. Don't give me a wall of text. Make me a cute, printable 7-Day Joy Plan as a downloadable PDF (one or two pages, letter size), starting ${startDay()}:
+Act as my planning assistant, not my strategist. Don't give me a wall of text. Build me an interactive 7-Day Joy Plan tracker I can tap through on my phone, starting ${startDay()}. If you're Claude, make it an interactive artifact. If you're ChatGPT, build it in canvas as a small web page (HTML) I can open and use.
 
-1. A day-by-day plan for Day 1 to Day 7, each with its date: one small, specific joy action (5 to 20 minutes, realistic for a busy day) built from my joys and habit stacks, a short joy scripture with the reference, and a checkbox to tick when I've done it.
-2. A habit tracker grid: each of my habit stacks down the side, the 7 days across the top, with a box to check each day.
-3. A little "If I miss a day" grace box, so I start again instead of quitting.
-4. A space at the bottom for "This week, joy looked like…"
+What it should do:
+1. Seven day cards (Day 1 to Day 7, with dates). Each has one small, specific joy action (5 to 20 minutes, realistic for a busy day) built from my joys and habit stacks, a short joy scripture with the reference, and a checkbox I can tap when it's done.
+2. A progress bar or counter that fills as I check days off, with a little celebration when I finish all 7.
+3. A habit tracker grid: my habit stacks down the side, the 7 days across the top, tap to check.
+4. An "If I miss a day" grace note, and a box where I can type "This week, joy looked like…"
+5. A print button that prints it as a clean one-page plan.
 
-Design: cream background, soft blush pink (#FFD6E4), cobalt blue (#1F5BFF) and raspberry (#9E1F4F) accents, a bold title "My 7-Day Joy Plan", playful handwritten-style headings, rounded boxes and lots of white space. Easy to read on my phone and pretty enough to print and put on my fridge.
+Design: cream background, soft blush pink (#FFD6E4), cobalt blue (#1F5BFF) and raspberry (#9E1F4F), a bold title "My 7-Day Joy Plan", playful handwritten-style headings (like Gochi Hand), rounded cards, lots of white space, made for a phone screen first.
 
-If you can't make a PDF here, make a printable page or a clean table I can screenshot instead. Ask me up to 2 quick questions first only if something is unclear. I make the final call.`;
+If you can't build interactive things here, make a printable page or a clean table I can screenshot instead. Ask me up to 2 quick questions first only if something is unclear. I make the final call.`;
 }
 function startDay(){try{return new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}catch(e){return 'today'}}
 function planText(){
